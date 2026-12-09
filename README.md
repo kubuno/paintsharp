@@ -141,6 +141,8 @@ bash build_kbpkg.sh --install              # build, install into the module stor
 - OCR (PdfWriter's *Recognize text* on scanned pages, and text recognition inside traced images in Apex) uses **[Tesseract](https://github.com/tesseract-ocr/tesseract)** compiled to WebAssembly - worker, core and language models are self-hosted with the module, no public CDN involved.
 - Font export builds on **[opentype.js](https://github.com/opentypejs/opentype.js)** (OTF/CFF) and **[fonteditor-core](https://github.com/kekee000/fonteditor-core)** (font-file parsing).
 
+**Visual Studio.** Open `Kubuno.Paintsharp.slnx` in Visual Studio Community: it lists the Rust server (`server/Kubuno.Paintsharp.Server.rsproj`, built through the Kubuno Rust SDK) and the web frontend (`web/Kubuno.Paintsharp.Web.esproj`), the server building after the web bundle. The Kubuno Visual Studio extension (repository `vskubuno`) provides the Rust project support. The command-line workflow above works unchanged.
+
 ## Tech stack
 
 Rust 2021 · Axum · Tokio · `kubuno-db` over SQLx (PostgreSQL, MySQL/MariaDB or SQLite) - React 19 · TypeScript · Vite · Tailwind CSS v4 · Zustand · React Query · Yjs · Three.js.
