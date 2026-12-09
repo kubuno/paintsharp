@@ -6,7 +6,7 @@
 // which is deliberately independent of Layer's persistence model: it can therefore be
 // produced and asserted upon without a backend, without React and without a DOM.
 //
-// Architecture rule (CLAUDE.md §7 / spec 05 §12): nothing under `layer/io/**` imports
+// Architecture rule (spec 05 §12): nothing under `layer/io/**` imports
 // React or `@kubuno/*`. `BlendMode` is imported as a *type only*, so it contributes no
 // runtime code and no chunk edge.
 

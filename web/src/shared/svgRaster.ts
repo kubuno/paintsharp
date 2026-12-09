@@ -4,7 +4,7 @@
 //
 // Placement note: Apex, PdfWriter and Layer are sub-modules of ONE module - one git
 // repository, one `package.json`, one build, one `entry.ts`, one port. The "never import
-// across modules" rule of CLAUDE.md §7 governs boundaries between REPOSITORIES; sharing
+// across modules" rule of the platform governs boundaries between REPOSITORIES; sharing
 // inside `paintsharp/frontend/src/` is ordinary internal reuse, and duplicating this file
 // is exactly the anti-pattern that rule exists to prevent. What stays forbidden is
 // reaching into another sub-module's components, state or routes - hence this neutral
