@@ -1,0 +1,12 @@
+<!--
+  « Draw your signature » (the web's PdfSignatureDialog): a white pad to draw on with the mouse, the ink colour and
+  Clear. OK hands the drawing to the page view, which places it with the next click.
+-->
+<Panel xmlns="https://kubuno.com/views" xmlns:x="https://kubuno.com/views/x" DesignWidth="460" DesignHeight="300" WindowKind="Dialog" Title="{Res sign_title}" AcceptButton="ok" CancelButton="cancel">
+  <SignaturePad x:Name="pad" X="24" Y="20" Width="412" Height="180" OnStrokesChanged="pad_changed"/>
+  <Label x:Name="ink_label" Text="{Res sign_ink}" ForeColor="TextTertiary" X="24" Y="214" Width="80" Height="28"/>
+  <ColorField x:Name="ink_field" Color="{Binding Ink}" X="108" Y="214" Width="32" Height="28" OnValueChanged="ink_changed"/>
+  <Button x:Name="clear" Text="{Res sign_clear}" Variant="Secondary" X="320" Y="212" Width="116" Height="32" OnClick="clear_click"/>
+  <Button x:Name="cancel" ActionBar.Region="Right" Text="{Res cancel}" Variant="Secondary" Width="96" Height="36" OnClick="cancel_click"/>
+  <Button x:Name="ok" ActionBar.Region="Right" Text="{Res sign_use}" Variant="Primary" Enabled="{Binding CanUse}" Width="120" Height="36" OnClick="ok_click"/>
+</Panel>

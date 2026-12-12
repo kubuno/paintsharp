@@ -1,13 +1,13 @@
 <!--
-  Kubuno PdfWriter's window, laid out like the web module's start page (ModuleHome): the tall 64-DIP title bar of
-  the Paintsharp editors with the waffle and the account menus, then the body. The body shows the account's
-  documents (DocumentsPage: the framework's StartPage, recent files and browser, with New) until one is opened,
-  then the editor area (EditorPage: an empty placeholder until the editing surface is ported). A right click on a
-  document opens Open / Rename / Move to trash.
+  Kubuno PdfWriter's window, laid out like the web editor (PdfWriterEditorPage.tsx): the tall 64-DIP title bar of the
+  Paintsharp editors with the waffle and the account menus, then either the start page (the account's documents) or
+  the editor: the ribbon (File, Home, View), the pages panel on the left, the page view in the middle, the Properties
+  panel on the right and the status bar with the zoom. Home carries the tools (select, hand, text, sticky note,
+  highlight, underline, strikethrough, ink, shapes, stamp, signature), the style, editing, arrange and the pages.
 -->
-<Panel xmlns="https://kubuno.com/views" xmlns:x="https://kubuno.com/views/x" DesignWidth="1280" DesignHeight="760" Title="{Binding WindowTitle}" Icon="{Res app_icon}" ShowIcon="false"
+<Panel xmlns="https://kubuno.com/views" xmlns:x="https://kubuno.com/views/x" DesignWidth="1440" DesignHeight="900" Title="{Binding WindowTitle}" Icon="{Res app_icon}" ShowIcon="false"
        TitleBarStyle="Tall" ShowWaffle="true" ShowAccount="true"
-       OnLoad="pdfwriter_window_load">
+       OnLoad="pdfwriter_window_load" OnFormClosing="pdfwriter_window_closing">
   <!-- A document's right-click menu (the start page's `menu` command). -->
   <Command x:Name="cmd_start_open" Label="{Res start_open}" SmallIcon="FolderOpen" OnExecute="start_open_execute"/>
   <Command x:Name="cmd_start_rename" Label="{Res start_rename}" SmallIcon="Pencil" OnExecute="start_rename_execute"/>
@@ -19,6 +19,166 @@
     <MenuItem Command="cmd_start_delete"/>
   </ContextMenu>
 
+  <!-- File. -->
+  <Command x:Name="cmd_save" Label="{Res cmd_save}" SmallIcon="Save" Shortcut="Ctrl+S" Enabled="{Binding ShowEditor}" OnExecute="save_execute"/>
+  <Command x:Name="cmd_save_as" Label="{Res cmd_save_as}" SmallIcon="Download" Shortcut="Ctrl+Shift+S" Enabled="{Binding ShowEditor}" OnExecute="save_as_execute"/>
+  <Command x:Name="cmd_export_pdf" Label="{Res cmd_export_pdf}" SmallIcon="FileDown" Enabled="{Binding ShowEditor}" OnExecute="export_pdf_execute"/>
+  <!-- Tools. -->
+  <Command x:Name="cmd_tool_select" Label="{Res tool_select}" SmallIcon="MousePointer2" IsCheckable="true" Checked="{Binding ToolSelect}" OnExecute="tool_select_execute"/>
+  <Command x:Name="cmd_tool_hand" Label="{Res tool_hand}" SmallIcon="Hand" IsCheckable="true" Checked="{Binding ToolHand}" OnExecute="tool_hand_execute"/>
+  <Command x:Name="cmd_tool_text" Label="{Res tool_text}" SmallIcon="Type" IsCheckable="true" Checked="{Binding ToolText}" OnExecute="tool_text_execute"/>
+  <Command x:Name="cmd_tool_sticky" Label="{Res tool_sticky}" SmallIcon="StickyNote" IsCheckable="true" Checked="{Binding ToolSticky}" OnExecute="tool_sticky_execute"/>
+  <Command x:Name="cmd_tool_highlight" Label="{Res tool_highlight}" SmallIcon="Highlighter" IsCheckable="true" Checked="{Binding ToolHighlight}" OnExecute="tool_highlight_execute"/>
+  <Command x:Name="cmd_tool_underline" Label="{Res tool_underline}" SmallIcon="Underline" IsCheckable="true" Checked="{Binding ToolUnderline}" OnExecute="tool_underline_execute"/>
+  <Command x:Name="cmd_tool_strike" Label="{Res tool_strike}" SmallIcon="Strikethrough" IsCheckable="true" Checked="{Binding ToolStrike}" OnExecute="tool_strike_execute"/>
+  <Command x:Name="cmd_tool_freehand" Label="{Res tool_freehand}" SmallIcon="Pencil" IsCheckable="true" Checked="{Binding ToolFreehand}" OnExecute="tool_freehand_execute"/>
+  <Command x:Name="cmd_tool_rect" Label="{Res tool_rect}" SmallIcon="Square" IsCheckable="true" Checked="{Binding ToolRect}" OnExecute="tool_rect_execute"/>
+  <Command x:Name="cmd_tool_ellipse" Label="{Res tool_ellipse}" SmallIcon="Circle" IsCheckable="true" Checked="{Binding ToolEllipse}" OnExecute="tool_ellipse_execute"/>
+  <Command x:Name="cmd_tool_line" Label="{Res tool_line}" SmallIcon="Minus" IsCheckable="true" Checked="{Binding ToolLine}" OnExecute="tool_line_execute"/>
+  <Command x:Name="cmd_tool_arrow" Label="{Res tool_arrow}" SmallIcon="MoveUpRight" IsCheckable="true" Checked="{Binding ToolArrow}" OnExecute="tool_arrow_execute"/>
+  <Command x:Name="cmd_tool_stamp" Label="{Res tool_stamp}" SmallIcon="Stamp" IsCheckable="true" Checked="{Binding ToolStamp}" OnExecute="tool_stamp_execute"/>
+  <Command x:Name="cmd_tool_signature" Label="{Res tool_signature}" SmallIcon="PenLine" OnExecute="tool_signature_execute"/>
+  <!-- Editing. -->
+  <Command x:Name="cmd_undo" Label="{Res cmd_undo}" SmallIcon="Undo2" Shortcut="Ctrl+Z" Enabled="{Binding CanUndo}" OnExecute="undo_execute"/>
+  <Command x:Name="cmd_redo" Label="{Res cmd_redo}" SmallIcon="Redo2" Shortcut="Ctrl+Y" Enabled="{Binding CanRedo}" OnExecute="redo_execute"/>
+  <Command x:Name="cmd_redo_alt" Label="{Res cmd_redo}" Shortcut="Ctrl+Shift+Z" Enabled="{Binding CanRedo}" OnExecute="redo_execute"/>
+  <Command x:Name="cmd_delete" Label="{Res cmd_delete}" SmallIcon="Trash2" Shortcut="Delete" Enabled="{Binding HasSelection}" OnExecute="delete_execute"/>
+  <Command x:Name="cmd_delete_alt" Label="{Res cmd_delete}" Shortcut="Back" Enabled="{Binding HasSelection}" OnExecute="delete_execute"/>
+  <Command x:Name="cmd_front" Label="{Res cmd_front}" SmallIcon="BringToFront" Enabled="{Binding HasSelection}" OnExecute="front_execute"/>
+  <Command x:Name="cmd_back" Label="{Res cmd_back}" SmallIcon="SendToBack" Enabled="{Binding HasSelection}" OnExecute="back_execute"/>
+  <!-- Pages. -->
+  <Command x:Name="cmd_page_add" Label="{Res cmd_page_add}" SmallIcon="FilePlus" OnExecute="page_add_execute"/>
+  <Command x:Name="cmd_page_delete" Label="{Res cmd_page_delete}" SmallIcon="FileMinus" Enabled="{Binding CanDeletePage}" OnExecute="page_delete_execute"/>
+  <Command x:Name="cmd_page_rotate" Label="{Res cmd_page_rotate}" SmallIcon="RotateCw" OnExecute="page_rotate_execute"/>
+  <Command x:Name="cmd_page_up" Label="{Res cmd_page_up}" SmallIcon="ArrowUp" Enabled="{Binding CanPrev}" OnExecute="page_up_execute"/>
+  <Command x:Name="cmd_page_down" Label="{Res cmd_page_down}" SmallIcon="ArrowDown" Enabled="{Binding CanNext}" OnExecute="page_down_execute"/>
+  <Command x:Name="cmd_page_prev" Label="{Res cmd_page_prev}" SmallIcon="ChevronUp" Enabled="{Binding CanPrev}" OnExecute="page_prev_execute"/>
+  <Command x:Name="cmd_page_next" Label="{Res cmd_page_next}" SmallIcon="ChevronDown" Enabled="{Binding CanNext}" OnExecute="page_next_execute"/>
+  <ContextMenu x:Name="page_menu">
+    <MenuItem Command="cmd_page_rotate"/>
+    <MenuItem Command="cmd_page_up"/>
+    <MenuItem Command="cmd_page_down"/>
+    <MenuSeparator/>
+    <MenuItem Command="cmd_page_add"/>
+    <MenuItem Command="cmd_page_delete"/>
+  </ContextMenu>
+  <!-- View. -->
+  <Command x:Name="cmd_zin" Label="{Res cmd_zin}" SmallIcon="ZoomIn" OnExecute="zin_execute"/>
+  <Command x:Name="cmd_zout" Label="{Res cmd_zout}" SmallIcon="ZoomOut" OnExecute="zout_execute"/>
+  <Command x:Name="cmd_zfit" Label="{Res cmd_zfit}" SmallIcon="Maximize2" OnExecute="zfit_execute"/>
+  <Command x:Name="cmd_zwidth" Label="{Res cmd_zwidth}" SmallIcon="MoveHorizontal" OnExecute="zwidth_execute"/>
+  <Command x:Name="cmd_zreset" Label="{Res cmd_zreset}" SmallIcon="RotateCcw" OnExecute="zreset_execute"/>
+
+  <Ribbon x:Name="ribbon" Dock="Top" Tone="Documents" Visible="{Binding ShowEditor}" SelectedTab="{Binding ActiveRibbonTab}">
+    <RibbonQuickAccessToolbar>
+      <RibbonButton x:Name="qat_save" Command="cmd_save"/>
+      <RibbonButton x:Name="qat_undo" Command="cmd_undo"/>
+      <RibbonButton x:Name="qat_redo" Command="cmd_redo"/>
+    </RibbonQuickAccessToolbar>
+    <RibbonBackstage x:Name="backstage" Header="{Res tab_file}" KeyTip="F">
+      <BackstageButton x:Name="bs_save" Label="{Res cmd_save}" SmallIcon="Save" OnClick="save_execute"/>
+      <BackstageButton x:Name="bs_save_as" Label="{Res cmd_save_as}" SmallIcon="Download" OnClick="save_as_execute"/>
+      <BackstageButton x:Name="bs_export" Label="{Res cmd_export_pdf}" SmallIcon="FileDown" OnClick="export_pdf_execute"/>
+      <BackstageSeparator/>
+      <BackstageButton x:Name="bs_close" Label="{Res bs_close}" SmallIcon="X" OnClick="bs_close_click"/>
+    </RibbonBackstage>
+    <RibbonTab x:Name="tab_home" Header="{Res tab_home}" KeyTip="H">
+      <RibbonGroup x:Name="grp_tools" Header="{Res grp_tools}">
+        <RibbonToggleButton Command="cmd_tool_select" Size="Large"/>
+        <RibbonToggleButton Command="cmd_tool_hand"/>
+        <RibbonToggleButton Command="cmd_tool_text"/>
+        <RibbonToggleButton Command="cmd_tool_sticky"/>
+        <RibbonToggleButton Command="cmd_tool_highlight"/>
+        <RibbonToggleButton Command="cmd_tool_underline"/>
+        <RibbonToggleButton Command="cmd_tool_strike"/>
+        <RibbonToggleButton Command="cmd_tool_freehand"/>
+        <RibbonToggleButton Command="cmd_tool_rect"/>
+        <RibbonToggleButton Command="cmd_tool_ellipse"/>
+        <RibbonToggleButton Command="cmd_tool_line"/>
+        <RibbonToggleButton Command="cmd_tool_arrow"/>
+        <RibbonToggleButton Command="cmd_tool_stamp"/>
+        <RibbonButton Command="cmd_tool_signature"/>
+      </RibbonGroup>
+      <RibbonGroup x:Name="grp_style" Header="{Res grp_style}">
+        <RibbonColorPicker x:Name="ink_picker" Label="{Res cmd_color}" SmallIcon="Palette" SelectedColor="{Binding InkColor}" OnSelectedColorChanged="ink_picked"/>
+        <RibbonComboBox x:Name="width_box" Width="110" SelectedValue="{Binding StrokeWidth}" OnSelectedValueChanged="width_changed">
+          <Option Value="1" Label="{Res width_1}"/>
+          <Option Value="2" Label="{Res width_2}"/>
+          <Option Value="4" Label="{Res width_4}"/>
+          <Option Value="6" Label="{Res width_6}"/>
+          <Option Value="10" Label="{Res width_10}"/>
+        </RibbonComboBox>
+        <RibbonComboBox x:Name="size_box" Width="110" SelectedValue="{Binding FontSize}" OnSelectedValueChanged="size_changed">
+          <Option Value="10" Label="10 pt"/>
+          <Option Value="12" Label="12 pt"/>
+          <Option Value="14" Label="14 pt"/>
+          <Option Value="18" Label="18 pt"/>
+          <Option Value="24" Label="24 pt"/>
+          <Option Value="36" Label="36 pt"/>
+        </RibbonComboBox>
+        <RibbonComboBox x:Name="stamp_box" Width="150" SelectedValue="{Binding StampType}" OnSelectedValueChanged="stamp_changed">
+          <Option Value="approved" Label="{Res stamp_approved}"/>
+          <Option Value="not-approved" Label="{Res stamp_not_approved}"/>
+          <Option Value="draft" Label="{Res stamp_draft}"/>
+          <Option Value="final" Label="{Res stamp_final}"/>
+          <Option Value="confidential" Label="{Res stamp_confidential}"/>
+          <Option Value="for-review" Label="{Res stamp_for_review}"/>
+        </RibbonComboBox>
+      </RibbonGroup>
+      <RibbonGroup x:Name="grp_edit" Header="{Res grp_edit}">
+        <RibbonButton Command="cmd_undo"/>
+        <RibbonButton Command="cmd_redo"/>
+        <RibbonButton Command="cmd_delete"/>
+        <RibbonButton Command="cmd_front"/>
+        <RibbonButton Command="cmd_back"/>
+      </RibbonGroup>
+      <RibbonGroup x:Name="grp_pages" Header="{Res grp_pages}">
+        <RibbonButton Command="cmd_page_add"/>
+        <RibbonButton Command="cmd_page_delete"/>
+        <RibbonButton Command="cmd_page_rotate"/>
+        <RibbonButton Command="cmd_page_up"/>
+        <RibbonButton Command="cmd_page_down"/>
+      </RibbonGroup>
+    </RibbonTab>
+    <RibbonTab x:Name="tab_view" Header="{Res tab_view}" KeyTip="W">
+      <RibbonGroup x:Name="grp_zoom" Header="{Res grp_zoom}">
+        <RibbonButton Command="cmd_zin" Size="Large"/>
+        <RibbonButton Command="cmd_zout"/>
+        <RibbonButton Command="cmd_zfit"/>
+        <RibbonButton Command="cmd_zwidth"/>
+        <RibbonButton Command="cmd_zreset"/>
+      </RibbonGroup>
+      <RibbonGroup x:Name="grp_navigate" Header="{Res grp_navigate}">
+        <RibbonButton Command="cmd_page_prev"/>
+        <RibbonButton Command="cmd_page_next"/>
+      </RibbonGroup>
+    </RibbonTab>
+  </Ribbon>
+
+  <!-- The status bar: the page, the tool, the saved state; the zoom on the right. -->
+  <Panel x:Name="status_band" Dock="Bottom" Height="28" BackColor="Surface1" Visible="{Binding ShowEditor}">
+    <Panel x:Name="status_rule" Dock="Top" Height="1" BackColor="Border"/>
+    <ZoomControl x:Name="status_zoom" AccessibleName="{Res acc_zoom}" Dock="Right" Width="230" Value="{Binding ZoomPercent}" OnValueChanged="status_zoom_changed" ZoomOutText="{Res zoom_out}" ZoomInText="{Res zoom_in}" ZoomResetText="{Res zoom_reset}" ZoomLabelText="{Res zoom_label}"/>
+    <StatusBar x:Name="status_bar" Dock="Fill">
+      <StatusLabel x:Name="status_page" Text="{Binding PageStatus}"/>
+      <StatusLabel x:Name="status_tool" Text="{Binding ToolStatus}"/>
+      <StatusLabel x:Name="status_saved" Text="{Binding SavedStatus}"/>
+      <StatusLabel x:Name="status_spring" Spring="true"/>
+    </StatusBar>
+  </Panel>
+
+  <!-- The body: the page view in the middle of the dock, the pages on the left, the properties on the right. -->
+  <DockArea x:Name="dock" Dock="Fill" StorageKey="kubuno:paintsharp:pdfwriterPanels" ViewportColor="#e8eaed" Visible="{Binding ShowEditor}">
+    <DockPanel Title="{Res panel_pages}" Side="Left" Group="pages">
+      <PageList x:Name="pages" AccessibleName="{Res acc_pages}" OnPanelChanged="pages_changed"/>
+    </DockPanel>
+    <DockPanel Title="{Res panel_properties}" Side="Right" Group="props">
+      <PropertiesPanel x:Name="props" AccessibleName="{Res acc_props}" OnPropEdited="prop_edited"/>
+    </DockPanel>
+    <Panel x:Name="canvas_host">
+      <PageCanvas x:Name="canvas" AccessibleName="{Res acc_canvas}" Dock="Fill" OnStateChanged="canvas_state_changed"/>
+    </Panel>
+  </DockArea>
+
   <DocumentsPage x:Name="documents" Dock="Fill" Visible="{Binding ShowDocuments}" OnCommandRequested="documents_command"/>
-  <EditorPage x:Name="editor" Dock="Fill" Visible="{Binding ShowEditor}" OnBackRequested="editor_back"/>
 </Panel>

@@ -1,0 +1,320 @@
+{
+  "version": 1,
+  "pages": {
+    "pg-1": {
+      "annotations": [
+        {
+          "id": "a1",
+          "type": "text",
+          "page": 1,
+          "x": 60,
+          "y": 70,
+          "createdAt": "2026-12-01T09:30:00.000Z",
+          "width": 300,
+          "height": 60,
+          "content": "Contract review - draft 3\nPlease check the highlighted clauses.",
+          "fontSize": 16,
+          "fontFamily": "Helvetica",
+          "color": "#1a237e",
+          "bold": true,
+          "italic": false,
+          "align": "left",
+          "author": "Martinien",
+          "reviewState": {
+            "status": "open",
+            "votes": [
+              1,
+              2
+            ]
+          }
+        },
+        {
+          "id": "a2",
+          "type": "highlight",
+          "page": 1,
+          "x": 60,
+          "y": 160,
+          "createdAt": "2026-12-01T09:30:00.000Z",
+          "width": 240,
+          "height": 18,
+          "color": "#ffeb3b",
+          "opacity": 0.4
+        },
+        {
+          "id": "a3",
+          "type": "underline",
+          "page": 1,
+          "x": 60,
+          "y": 190,
+          "createdAt": "2026-12-01T09:30:00.000Z",
+          "width": 180,
+          "height": 16,
+          "color": "#d93025",
+          "opacity": 1
+        },
+        {
+          "id": "a4",
+          "type": "strikethrough",
+          "page": 1,
+          "x": 60,
+          "y": 215,
+          "createdAt": "2026-12-01T09:30:00.000Z",
+          "width": 150,
+          "height": 16,
+          "color": "#d93025",
+          "opacity": 1
+        },
+        {
+          "id": "a5",
+          "type": "rect",
+          "page": 1,
+          "x": 320,
+          "y": 160,
+          "createdAt": "2026-12-01T09:30:00.000Z",
+          "width": 200,
+          "height": 110,
+          "strokeColor": "#1a73e8",
+          "strokeWidth": 3,
+          "fillColor": "#e8f0fe",
+          "fillOpacity": 0.1,
+          "opacity": 1,
+          "lineStyle": "solid",
+          "cornerRadius": 8
+        },
+        {
+          "id": "a6",
+          "type": "ellipse",
+          "page": 1,
+          "x": 340,
+          "y": 300,
+          "createdAt": "2026-12-01T09:30:00.000Z",
+          "width": 160,
+          "height": 90,
+          "strokeColor": "#1e8e3e",
+          "strokeWidth": 2,
+          "fillColor": "none",
+          "fillOpacity": 0.1,
+          "opacity": 1,
+          "lineStyle": "dashed",
+          "rotation": 15
+        },
+        {
+          "id": "a7",
+          "type": "line",
+          "page": 1,
+          "x": 60,
+          "y": 320,
+          "createdAt": "2026-12-01T09:30:00.000Z",
+          "width": 200,
+          "height": 40,
+          "strokeColor": "#000000",
+          "strokeWidth": 2,
+          "opacity": 1,
+          "lineStyle": "dotted"
+        },
+        {
+          "id": "a8",
+          "type": "arrow",
+          "page": 1,
+          "x": 60,
+          "y": 400,
+          "createdAt": "2026-12-01T09:30:00.000Z",
+          "width": 220,
+          "height": -60,
+          "strokeColor": "#d93025",
+          "strokeWidth": 3,
+          "opacity": 1,
+          "lineStyle": "solid"
+        },
+        {
+          "id": "a9",
+          "type": "freehand",
+          "page": 1,
+          "x": 60,
+          "y": 450,
+          "createdAt": "2026-12-01T09:30:00.000Z",
+          "points": [
+            [
+              60,
+              460
+            ],
+            [
+              80,
+              440
+            ],
+            [
+              105,
+              470
+            ],
+            [
+              130,
+              445
+            ],
+            [
+              160,
+              465
+            ]
+          ],
+          "color": "#6a1b9a",
+          "strokeWidth": 3,
+          "opacity": 0.9
+        },
+        {
+          "id": "a10",
+          "type": "stamp",
+          "page": 1,
+          "x": 330,
+          "y": 430,
+          "createdAt": "2026-12-01T09:30:00.000Z",
+          "width": 160,
+          "height": 40,
+          "stampType": "approved",
+          "customLabel": "",
+          "color": "#1e8e3e",
+          "rotation": -8
+        },
+        {
+          "id": "a11",
+          "type": "sticky-note",
+          "page": 1,
+          "x": 500,
+          "y": 60,
+          "createdAt": "2026-12-01T09:30:00.000Z",
+          "width": 28,
+          "height": 28,
+          "content": "Ask legal about clause 4",
+          "color": "#ffff88"
+        },
+        {
+          "id": "a12",
+          "type": "signature",
+          "page": 1,
+          "x": 330,
+          "y": 520,
+          "createdAt": "2026-12-01T09:30:00.000Z",
+          "width": 200,
+          "height": 70,
+          "signatureData": "M0,40 L20,10 L40,50 L60,5 L90,45 L120,20",
+          "color": "#0d47a1"
+        },
+        {
+          "id": "a13",
+          "type": "form-text",
+          "page": 1,
+          "x": 60,
+          "y": 560,
+          "createdAt": "2026-12-01T09:30:00.000Z",
+          "width": 200,
+          "height": 24,
+          "fieldName": "client_name",
+          "value": "ACME",
+          "required": true
+        },
+        {
+          "id": "a14",
+          "type": "hologram",
+          "page": 1,
+          "x": 10,
+          "y": 10,
+          "createdAt": "2026-12-01T09:30:00.000Z",
+          "mystery": {
+            "deep": [
+              1,
+              {
+                "x": null
+              }
+            ]
+          }
+        }
+      ],
+      "form_data": {
+        "client_name": "ACME",
+        "agree": true
+      },
+      "lastViewed": "2026-12-02"
+    },
+    "pg-2": {
+      "annotations": [
+        {
+          "id": "b1",
+          "type": "text",
+          "page": 2,
+          "x": 80,
+          "y": 60,
+          "createdAt": "2026-12-01T09:30:00.000Z",
+          "width": 400,
+          "height": 40,
+          "content": "Landscape page",
+          "fontSize": 22,
+          "fontFamily": "Times",
+          "color": "#000000",
+          "bold": false,
+          "italic": true,
+          "align": "center"
+        },
+        {
+          "id": "b2",
+          "type": "rect",
+          "page": 2,
+          "x": 100,
+          "y": 150,
+          "createdAt": "2026-12-01T09:30:00.000Z",
+          "width": 300,
+          "height": 200,
+          "strokeColor": "#f9ab00",
+          "strokeWidth": 4,
+          "fillColor": "#fff8e1",
+          "fillOpacity": 0.5,
+          "opacity": 1,
+          "lineStyle": "solid",
+          "cornerRadius": 0
+        }
+      ],
+      "form_data": {}
+    },
+    "pg-3": {
+      "annotations": [],
+      "form_data": {}
+    }
+  },
+  "app": {
+    "name": "paintsharp-pdfwriter",
+    "build": "0.1.15"
+  },
+  "paintsharp": {
+    "title": "Contract review",
+    "settings": {
+      "theme": "light",
+      "grid": false,
+      "snap": {
+        "enabled": true,
+        "step": 5
+      }
+    },
+    "source_path": "drive://contracts/review.pdf",
+    "pages": [
+      {
+        "id": "pg-1",
+        "width": 595.28,
+        "height": 841.89,
+        "rotation": 0,
+        "source_index": 0,
+        "label": "Cover"
+      },
+      {
+        "id": "pg-2",
+        "width": 841.89,
+        "height": 595.28,
+        "rotation": 0,
+        "source_index": 1
+      },
+      {
+        "id": "pg-3",
+        "width": 612,
+        "height": 792,
+        "rotation": 90,
+        "source_index": null
+      }
+    ]
+  }
+}

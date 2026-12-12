@@ -10,9 +10,13 @@
 //! app builds and runs anywhere with nothing registered ([`app::run`] with [`platform::Platform::portable`] and
 //! [`app::TextUi`]).
 //!
-//! The editing surface itself is not here yet: the native window opens a document and shows its description in
-//! an empty editor area (phase 2 fills it).
+//! Also here, for every window: [`files`] (the `.kbpdf` document files read and written from the command line's
+//! `--file`, and the exported PDF), [`server`] (opening and saving a document of the account: the page routes and
+//! the per-page annotations) and [`ids`] (fresh ids and timestamps).
 
 pub mod app;
+pub mod files;
+pub mod ids;
 pub mod library;
 pub mod platform;
+pub mod server;

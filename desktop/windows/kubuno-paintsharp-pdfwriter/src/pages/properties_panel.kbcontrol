@@ -1,0 +1,81 @@
+<!--
+  The Properties panel of PdfWriter (the web's PropertiesPanel): the selected annotation's colours, stroke, opacity,
+  text, position and size, the stacking order and Delete, or a hint when nothing (or several things) is selected.
+  PropertiesPanel (properties_panel.rs) shows the selection the window gives it and raises every edit as ONE event.
+-->
+<UserControl xmlns="https://kubuno.com/views" xmlns:x="https://kubuno.com/views/x" xmlns:d="https://kubuno.com/views/design" x:Class="PropertiesPanel" DesignWidth="260" DesignHeight="640">
+  <Label x:Name="heading" Text="{Res props_heading}" Role="Caption" ForeColor="TextSecondary" TextAlign="MiddleLeft" X="12" Y="8" Width="236" Height="22" Anchor="Top, Left, Right"/>
+  <Separator X="0" Y="38" Width="260" Height="1" Anchor="Top, Left, Right"/>
+  <Label x:Name="hint" Text="{Binding HintText}" Role="Caption" ForeColor="TextTertiary" Overflow="Wrap" TextAlign="TopCenter" Visible="{Binding ShowHint}" X="16" Y="55" Width="228" Height="70" Anchor="Top, Left, Right"/>
+  <ScrollArea Visible="{Binding ShowProps}" X="0" Y="39" Width="260" Height="601" Anchor="Top, Bottom, Left, Right">
+    <Stack Direction="TopDown" Gap="14" Padding="12">
+      <Label Text="{Binding KindText}" Role="Caption" ForeColor="TextSecondary" Height="16"/>
+      <Stack Direction="TopDown" Gap="8" Visible="{Binding ShowColor}">
+        <Label Text="{Res props_color}" Role="Caption" ForeColor="TextTertiary" Height="16"/>
+        <Stack Direction="LeftToRight" Gap="8" CrossAlign="Center" Height="28">
+          <ColorField Color="{Binding Color}" Width="28" Height="28" OnValueChanged="color_changed"/>
+          <NumericField Minimum="0.5" Maximum="40" Increment="0.5" DecimalPlaces="1" Value="{Binding StrokeWidth}" Visible="{Binding ShowStroke}" Width="80" Height="28" OnValueChanged="stroke_width_changed"/>
+        </Stack>
+      </Stack>
+      <Stack Direction="TopDown" Gap="8" Visible="{Binding ShowFill}">
+        <Label Text="{Res props_fill}" Role="Caption" ForeColor="TextTertiary" Height="16"/>
+        <Stack Direction="LeftToRight" Gap="8" CrossAlign="Center" Height="28">
+          <ColorField Color="{Binding FillColor}" Width="28" Height="28" OnValueChanged="fill_changed"/>
+          <Button Text="∅" Variant="Secondary" Size="Sm" ToolTip="{Res props_no_fill}" Width="36" Height="28" OnClick="no_fill_click"/>
+        </Stack>
+      </Stack>
+      <Stack Direction="TopDown" Gap="8">
+        <Label Text="{Binding OpacityText}" Role="Caption" ForeColor="TextTertiary" Height="16"/>
+        <Slider Minimum="5" Maximum="100" Value="{Binding Opacity}" Height="20" OnValueChanged="opacity_changed"/>
+      </Stack>
+      <Stack Direction="TopDown" Gap="8" Visible="{Binding ShowText}">
+        <Label Text="{Res props_text}" Role="Caption" ForeColor="TextTertiary" Height="16"/>
+        <TextArea Text="{Binding Content}" Placeholder="{Res props_text_placeholder}" Height="64" OnTextChanged="content_changed"/>
+        <Stack Direction="LeftToRight" Gap="8" CrossAlign="Center" Height="28">
+          <Dropdown SelectedValue="{Binding FontFamily}" Width="136" Height="28" OnSelectedValueChanged="font_family_changed">
+            <Option Value="Helvetica"/>
+            <Option Value="Times"/>
+            <Option Value="Courier"/>
+          </Dropdown>
+          <NumericField Minimum="4" Maximum="200" Value="{Binding FontSize}" Width="72" Height="28" OnValueChanged="font_size_changed"/>
+        </Stack>
+        <Stack Direction="LeftToRight" Gap="16" CrossAlign="Center" Height="24">
+          <CheckBox Text="{Res props_bold}" Checked="{Binding Bold}" Width="80" Height="24" OnCheckedChanged="bold_changed"/>
+          <CheckBox Text="{Res props_italic}" Checked="{Binding Italic}" Width="80" Height="24" OnCheckedChanged="italic_changed"/>
+        </Stack>
+      </Stack>
+      <Stack Direction="TopDown" Gap="8">
+        <Label Text="{Res props_geometry}" Role="Caption" ForeColor="TextTertiary" Height="16"/>
+        <Stack Direction="LeftToRight" Gap="8" Height="46">
+          <Stack Direction="TopDown" Gap="2" Width="109">
+            <Label Text="X" Role="Micro" ForeColor="TextTertiary" Height="14"/>
+            <NumericField Minimum="-100000" Maximum="100000" Value="{Binding PosX}" Height="28" OnValueChanged="pos_x_changed"/>
+          </Stack>
+          <Stack Direction="TopDown" Gap="2" Width="109">
+            <Label Text="Y" Role="Micro" ForeColor="TextTertiary" Height="14"/>
+            <NumericField Minimum="-100000" Maximum="100000" Value="{Binding PosY}" Height="28" OnValueChanged="pos_y_changed"/>
+          </Stack>
+        </Stack>
+        <Stack Direction="LeftToRight" Gap="8" Height="46" Visible="{Binding ShowSize}">
+          <Stack Direction="TopDown" Gap="2" Width="109">
+            <Label Text="{Res props_width}" Role="Micro" ForeColor="TextTertiary" Height="14"/>
+            <NumericField Minimum="1" Maximum="100000" Value="{Binding PosW}" Height="28" OnValueChanged="pos_w_changed"/>
+          </Stack>
+          <Stack Direction="TopDown" Gap="2" Width="109">
+            <Label Text="{Res props_height}" Role="Micro" ForeColor="TextTertiary" Height="14"/>
+            <NumericField Minimum="1" Maximum="100000" Value="{Binding PosH}" Height="28" OnValueChanged="pos_h_changed"/>
+          </Stack>
+        </Stack>
+        <Stack Direction="TopDown" Gap="2" Visible="{Binding ShowSize}">
+          <Label Text="{Res props_rotation}" Role="Micro" ForeColor="TextTertiary" Height="14"/>
+          <NumericField Minimum="-360" Maximum="360" Value="{Binding Rotation}" Height="28" OnValueChanged="rotation_changed"/>
+        </Stack>
+      </Stack>
+      <Stack Direction="LeftToRight" Gap="8" Height="30">
+        <Button Text="{Res props_front}" Variant="Secondary" Size="Sm" Width="110" Height="30" OnClick="front_click"/>
+        <Button Text="{Res props_back}" Variant="Secondary" Size="Sm" Width="110" Height="30" OnClick="back_click"/>
+      </Stack>
+      <Button Text="{Res props_delete}" Icon="Trash2" Variant="Danger" Size="Sm" Height="30" OnClick="delete_click"/>
+    </Stack>
+  </ScrollArea>
+</UserControl>
