@@ -1,7 +1,7 @@
 //! Kubuno Keyframe for Windows (`kubuno-paintsharp-keyframe.exe`) - the app of desktop/common with the Windows platform registered
 //! and the Keyframe window as its user interface.
 //!
-//! `kubuno-paintsharp-keyframe.exe [--dark] [--culture fr|en] [--no-splash] [--sample] [--doc <id>]`
+//! `kubuno-paintsharp-keyframe.exe [--culture fr|en] [--no-splash] [--sample] [--doc <id>]`
 
 // A GUI application: no console window, in Debug too.
 #![windows_subsystem = "windows"]

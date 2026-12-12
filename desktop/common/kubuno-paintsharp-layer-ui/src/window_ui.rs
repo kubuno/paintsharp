@@ -30,9 +30,8 @@ fn run_window(options: Options) -> kubuno_desktop::Result {
     if let Some(culture) = &options.culture {
         kubuno_desktop::resources::set_culture(culture);
     }
-    if options.dark {
-        kubuno_desktop::Application::set_theme(kubuno_desktop::ui::Theme::dark());
-    }
+    // Paintsharp is dark only: there is no light theme for its editors.
+    kubuno_desktop::Application::set_theme(kubuno_desktop::ui::Theme::dark());
     // The framework's splash window exists on Windows only: elsewhere the app goes straight to its window.
     #[cfg(windows)]
     let splash = kubuno_desktop::SplashScreen::new()

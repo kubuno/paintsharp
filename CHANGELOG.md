@@ -21,6 +21,7 @@ number at release time, and CI publishes that section as the GitHub Release note
 
 ### Changed
 - The web editors' source code is organised by editor (layer, apex, vertex, keyframe, motion, pdfwriter, fonteditor, shell) and the largest editor pages are split into smaller modules, in preparation for the native desktop apps. Nothing changes for users.
+- The desktop editors always use the dark theme, like the web editors: there is no light theme and the `--dark` command-line option is gone.
 
 ## [0.1.10] - 2026-12-10
 

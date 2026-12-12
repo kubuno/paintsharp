@@ -2,7 +2,7 @@
 //! Windows platform registered and the Layer window (`kubuno-paintsharp-layer-ui`: the splash screen, then
 //! `Application::run(LayerWindow)`) as its user interface.
 //!
-//! `kubuno-paintsharp-layer.exe [--dark] [--culture fr|en] [--no-splash] [--sample] [--doc <id>] [--file <path>]`
+//! `kubuno-paintsharp-layer.exe [--culture fr|en] [--no-splash] [--sample] [--doc <id>] [--file <path>]`
 
 // A GUI application: no console window, in Debug too (like a Windows Forms `WinExe`). Its logs and panics go to
 // the debugger's Output window or to %LOCALAPPDATA%\Kubuno\logs.

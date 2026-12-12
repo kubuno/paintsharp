@@ -1,7 +1,7 @@
 //! Kubuno PdfWriter for Windows (`kubuno-paintsharp-pdfwriter.exe`) - the app of desktop/common with the Windows platform registered
 //! and the PdfWriter window as its user interface.
 //!
-//! `kubuno-paintsharp-pdfwriter.exe [--dark] [--culture fr|en] [--no-splash] [--sample] [--doc <id>]`
+//! `kubuno-paintsharp-pdfwriter.exe [--culture fr|en] [--no-splash] [--sample] [--doc <id>]`
 
 // A GUI application: no console window, in Debug too.
 #![windows_subsystem = "windows"]

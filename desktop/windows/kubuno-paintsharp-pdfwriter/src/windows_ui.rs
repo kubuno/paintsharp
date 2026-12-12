@@ -28,9 +28,8 @@ fn run_window(options: Options) -> kubuno_desktop::Result {
     if let Some(culture) = &options.culture {
         kubuno_desktop::resources::set_culture(culture);
     }
-    if options.dark {
-        kubuno_desktop::Application::set_theme(kubuno_desktop::ui::Theme::dark());
-    }
+    // Paintsharp is dark only: there is no light theme for its editors.
+    kubuno_desktop::Application::set_theme(kubuno_desktop::ui::Theme::dark());
     let splash = kubuno_desktop::SplashScreen::new()
         .artwork(kubuno_desktop::Artwork::Kubuno)
         .product("Kubuno PdfWriter")

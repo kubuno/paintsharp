@@ -179,7 +179,7 @@ impl Control for PageList {
             if current {
                 g.fill_rectangle(Color::argb(40, 0x1a, 0x73, 0xe8), Rect::new(rect.left - 5.0, rect.top - 5.0, rect.right + 5.0, rect.bottom + NUMBER_H + 3.0));
             } else if self.hover == Some(i) {
-                g.fill_rectangle(Color::argb(18, 0, 0, 0), Rect::new(rect.left - 5.0, rect.top - 5.0, rect.right + 5.0, rect.bottom + NUMBER_H + 3.0));
+                g.fill_rectangle(Color::argb(18, 255, 255, 255), Rect::new(rect.left - 5.0, rect.top - 5.0, rect.right + 5.0, rect.bottom + NUMBER_H + 3.0));
             }
             let (pw, _) = page.display_size();
             let zoom = (rect.right - rect.left) / pw as f32;
@@ -192,10 +192,10 @@ impl Control for PageList {
                 render_annotations(&mut s, page, &opts);
             }
             g.restore(st);
-            g.draw_rectangle(&Pen::new(if current { ACCENT } else { Color::argb(70, 0, 0, 0) }, if current { 2.0 } else { 1.0 }), rect);
+            g.draw_rectangle(&Pen::new(if current { ACCENT } else { Color::argb(70, 255, 255, 255) }, if current { 2.0 } else { 1.0 }), rect);
             let number = (i + 1).to_string();
             let nx = (rect.left + rect.right) / 2.0 - 4.0 * number.len() as f32;
-            g.draw_string_at(&number, &label, Color::argb(200, 80, 80, 80), PointF::new(nx, rect.bottom + 2.0));
+            g.draw_string_at(&number, &label, Color::argb(220, 200, 200, 200), PointF::new(nx, rect.bottom + 2.0));
         }
         // The drop mark of a drag.
         if let (Some(from), Some(to)) = (self.dragging, self.drop_at) {
@@ -210,7 +210,7 @@ impl Control for PageList {
         // The footer: "+ Add a page".
         let f = self.footer();
         let fr = Rect::new(ox + f.left, oy + f.top, ox + f.right, oy + f.bottom);
-        g.fill_rounded_rectangle(if self.footer_hot { Color::argb(30, 0x1a, 0x73, 0xe8) } else { Color::argb(14, 0, 0, 0) }, fr, 6.0);
+        g.fill_rounded_rectangle(if self.footer_hot { Color::argb(30, 0x1a, 0x73, 0xe8) } else { Color::argb(14, 255, 255, 255) }, fr, 6.0);
         let text = format!("+  {}", Resources::pages_add());
         g.draw_string_at(&text, &Font::with_dip("Segoe UI", 12.0, FontStyle::REGULAR), ACCENT, PointF::new(fr.left + 14.0, fr.top + 9.0));
         e.raise(self, "OnPaint");

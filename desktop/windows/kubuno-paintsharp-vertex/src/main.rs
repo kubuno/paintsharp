@@ -1,7 +1,7 @@
 //! Kubuno Vertex for Windows (`kubuno-paintsharp-vertex.exe`) - the app of desktop/common with the Windows platform registered
 //! and the Vertex window as its user interface.
 //!
-//! `kubuno-paintsharp-vertex.exe [--dark] [--culture fr|en] [--no-splash] [--sample] [--doc <id>]`
+//! `kubuno-paintsharp-vertex.exe [--culture fr|en] [--no-splash] [--sample] [--doc <id>]`
 
 // A GUI application: no console window, in Debug too.
 #![windows_subsystem = "windows"]
