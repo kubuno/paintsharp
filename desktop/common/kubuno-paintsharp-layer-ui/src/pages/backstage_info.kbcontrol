@@ -1,0 +1,15 @@
+<!--
+  « File > Information » for the image: its title, size, layer count and where it is saved. The window sets the
+  properties from what the canvas reports.
+-->
+<UserControl xmlns="https://kubuno.com/views" xmlns:x="https://kubuno.com/views/x" xmlns:d="https://kubuno.com/views/design" x:Class="BackstageInfo" DesignWidth="760" DesignHeight="200">
+  <Label x:Name="heading" Text="{Res bs_info}" Role="Title" TextAlign="MiddleLeft" X="0" Y="4" Width="728" Height="32" Anchor="Top, Left, Right"/>
+  <Label x:Name="title_key" Text="{Res info_title}" ForeColor="TextSecondary" TextAlign="MiddleLeft" X="0" Y="56" Width="160" Height="22"/>
+  <Label x:Name="title_value" Text="{Binding DocumentTitle}" d:Text="Untitled" TextAlign="MiddleLeft" X="170" Y="56" Width="558" Height="22" Anchor="Top, Left, Right"/>
+  <Label x:Name="size_key" Text="{Res info_size}" ForeColor="TextSecondary" TextAlign="MiddleLeft" X="0" Y="86" Width="160" Height="22"/>
+  <Label x:Name="size_value" Text="{Binding SizeText}" d:Text="1920 x 1080 px" TextAlign="MiddleLeft" X="170" Y="86" Width="558" Height="22" Anchor="Top, Left, Right"/>
+  <Label x:Name="layers_key" Text="{Res info_layers}" ForeColor="TextSecondary" TextAlign="MiddleLeft" X="0" Y="116" Width="160" Height="22"/>
+  <Label x:Name="layers_value" Text="{Binding LayersText}" d:Text="3" TextAlign="MiddleLeft" X="170" Y="116" Width="558" Height="22" Anchor="Top, Left, Right"/>
+  <Label x:Name="where_key" Text="{Res info_location}" ForeColor="TextSecondary" TextAlign="MiddleLeft" X="0" Y="146" Width="160" Height="22"/>
+  <Label x:Name="where_value" Text="{Binding LocationText}" d:Text="Kubuno account" TextAlign="MiddleLeft" X="170" Y="146" Width="558" Height="22" Anchor="Top, Left, Right"/>
+</UserControl>

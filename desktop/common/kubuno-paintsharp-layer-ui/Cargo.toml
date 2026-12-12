@@ -1,13 +1,14 @@
 [package]
 name        = "kubuno-paintsharp-layer-ui"
-description = "Layer's window, portable: linked by the Windows, Linux and macOS entry points: the .kbview start window (the account's documents with New / Open / Rename / Delete) and the empty editor area, the user controls, the resources, over the Kubuno desktop framework"
+description = "Layer's window, portable: linked by the Windows, Linux and macOS entry points: the .kbview window (the start page of the account's documents, then the raster editor: ribbon, tool rail, canvas, layers panel, options), the user controls, the resources, over the Kubuno desktop framework"
 version.workspace    = true
 edition.workspace    = true
 license.workspace    = true
 repository.workspace = true
 
 # The library holds everything the Visual Studio designer must link to render the views: the main window
-# (`LayerWindow`) and its user controls (`DocumentsPage`, `EditorPage`).
+# (`LayerWindow`), its dialogs, its user controls (`DocumentsPage`, `LayersPanel`, `OptionsBar`, `BackstageInfo`) and its
+# custom controls (`LayerCanvas`, `LayerList`, `ToolRail`).
 [lib]
 name = "kubuno_paintsharp_layer_ui"
 path = "src/lib.rs"
@@ -23,3 +24,8 @@ kubuno-desktop = { workspace = true }
 kubuno-desktop-shell-controls.workspace = true
 kubuno-desktop-header-data.workspace    = true
 kubuno-desktop-sync.workspace           = true
+# The document model and the raster engine (common/layer-core): layers, compositing, brushes, selections, history.
+kubuno-paintsharp-layer-core.workspace = true
+# The canvas contract (Canvas v2) and the portable paint types (gfx::Image, Path, Pen) the canvas control draws with.
+kubuno-drive-desktop-app-controls.workspace = true
+serde_json.workspace = true

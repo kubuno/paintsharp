@@ -1,0 +1,23 @@
+<!--
+  The options bar under the ribbon (the web's `OptionsBar.tsx`): the foreground and background colours with the
+  framework's colour picker, the swap button, and the sliders of the active tool - size, hardness, opacity and flow
+  of the brush and the eraser, the tolerance of the paint bucket. OptionsBar (options_bar.rs) shows the values the
+  window gives it and raises the user's edits as OptionChanged.
+-->
+<UserControl xmlns="https://kubuno.com/views" xmlns:x="https://kubuno.com/views/x" xmlns:d="https://kubuno.com/views/design" x:Class="OptionsBar" DesignWidth="1100" DesignHeight="44">
+  <Stack Direction="LeftToRight" Gap="8" Padding="8" CrossAlign="Center" Dock="Fill">
+    <ColorField x:Name="fg_field" Color="{Binding Fg}" ToolTip="{Res opt_foreground}" AccessibleName="{Res opt_foreground}" Width="30" Height="30" OnValueChanged="fg_changed"/>
+    <ColorField x:Name="bg_field" Color="{Binding Bg}" ToolTip="{Res opt_background}" AccessibleName="{Res opt_background}" Width="30" Height="30" OnValueChanged="bg_changed"/>
+    <IconButton x:Name="swap_button" Icon="ArrowLeftRight" Diameter="28" Glyph="14" ToolTip="{Res opt_swap}" AccessibleName="{Res opt_swap}" OnClick="swap_click"/>
+    <Label x:Name="size_label" Text="{Binding SizeText}" d:Text="Size 20" Role="Caption" ForeColor="TextSecondary" TextAlign="MiddleRight" Visible="{Binding ShowBrush}" Width="74" Height="28"/>
+    <Slider x:Name="size_slider" Minimum="1" Maximum="300" Value="{Binding Size}" Visible="{Binding ShowBrush}" Width="110" Height="20" OnValueChanged="size_changed"/>
+    <Label x:Name="hardness_label" Text="{Binding HardnessText}" d:Text="Hardness 80" Role="Caption" ForeColor="TextSecondary" TextAlign="MiddleRight" Visible="{Binding ShowBrush}" Width="96" Height="28"/>
+    <Slider x:Name="hardness_slider" Minimum="0" Maximum="100" Value="{Binding Hardness}" Visible="{Binding ShowBrush}" Width="100" Height="20" OnValueChanged="hardness_changed"/>
+    <Label x:Name="opacity_label" Text="{Binding OpacityText}" d:Text="Opacity 100" Role="Caption" ForeColor="TextSecondary" TextAlign="MiddleRight" Visible="{Binding ShowBrush}" Width="92" Height="28"/>
+    <Slider x:Name="opacity_slider" Minimum="1" Maximum="100" Value="{Binding Opacity}" Visible="{Binding ShowBrush}" Width="100" Height="20" OnValueChanged="opacity_changed"/>
+    <Label x:Name="flow_label" Text="{Binding FlowText}" d:Text="Flow 100" Role="Caption" ForeColor="TextSecondary" TextAlign="MiddleRight" Visible="{Binding ShowBrush}" Width="74" Height="28"/>
+    <Slider x:Name="flow_slider" Minimum="1" Maximum="100" Value="{Binding Flow}" Visible="{Binding ShowBrush}" Width="100" Height="20" OnValueChanged="flow_changed"/>
+    <Label x:Name="tolerance_label" Text="{Binding ToleranceText}" d:Text="Tolerance 32" Role="Caption" ForeColor="TextSecondary" TextAlign="MiddleRight" Visible="{Binding ShowTolerance}" Width="104" Height="28"/>
+    <Slider x:Name="tolerance_slider" Minimum="0" Maximum="100" Value="{Binding Tolerance}" Visible="{Binding ShowTolerance}" Width="120" Height="20" OnValueChanged="tolerance_changed"/>
+  </Stack>
+</UserControl>

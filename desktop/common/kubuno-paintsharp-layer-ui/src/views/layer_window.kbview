@@ -1,14 +1,14 @@
 <!--
-  Kubuno Layer's window, laid out like the web module's start page (ModuleHome): the tall 64-DIP title bar of
-  the Paintsharp editors with the waffle and the account menus, then the body. The body shows the account's
-  documents (DocumentsPage: the framework's StartPage, recent files and browser, with New) until one is opened,
-  then the editor area (EditorPage: an empty placeholder until the editing surface is ported). A right click on a
-  document opens Open / Rename / Move to trash.
+  Kubuno Layer's window, laid out like the web Layer editor (LayerEditorPage.tsx): the tall 64-DIP title bar of
+  the Paintsharp editors with the waffle and the account menus, then either the start page of the account's images
+  (DocumentsPage) or the editor - the ribbon (File, Home, View), the options bar, the tool rail, the canvas with
+  the Layers panel on its right, and the status bar with the pointer position, the selection and the zoom.
+  An image opens from the account (the start page, --doc) or from a local .kblay file (--file, File > Open).
 -->
-<Panel xmlns="https://kubuno.com/views" xmlns:x="https://kubuno.com/views/x" DesignWidth="1280" DesignHeight="760" Title="{Binding WindowTitle}" Icon="{Res app_icon}" ShowIcon="false"
+<Panel xmlns="https://kubuno.com/views" xmlns:x="https://kubuno.com/views/x" DesignWidth="1440" DesignHeight="900" Title="{Binding WindowTitle}" Icon="{Res app_icon}" ShowIcon="false"
        TitleBarStyle="Tall" ShowWaffle="true" ShowAccount="true"
-       OnLoad="layer_window_load">
-  <!-- A document's right-click menu (the start page's `menu` command). -->
+       OnLoad="layer_window_load" OnFormClosing="layer_window_closing">
+  <!-- A document's right-click menu on the start page (the start page's `menu` command). -->
   <Command x:Name="cmd_start_open" Label="{Res start_open}" SmallIcon="FolderOpen" OnExecute="start_open_execute"/>
   <Command x:Name="cmd_start_rename" Label="{Res start_rename}" SmallIcon="Pencil" OnExecute="start_rename_execute"/>
   <Command x:Name="cmd_start_delete" Label="{Res start_delete}" SmallIcon="Trash2" OnExecute="start_delete_execute"/>
@@ -19,6 +19,120 @@
     <MenuItem Command="cmd_start_delete"/>
   </ContextMenu>
 
+  <!-- File. -->
+  <Command x:Name="cmd_new" Label="{Res cmd_new}" SmallIcon="FilePlus" Shortcut="Ctrl+N" OnExecute="new_execute"/>
+  <Command x:Name="cmd_open" Label="{Res cmd_open}" SmallIcon="FolderOpen" Shortcut="Ctrl+O" OnExecute="open_execute"/>
+  <Command x:Name="cmd_save" Label="{Res cmd_save}" SmallIcon="Save" Shortcut="Ctrl+S" OnExecute="save_execute"/>
+  <Command x:Name="cmd_save_as" Label="{Res cmd_save_as}" SmallIcon="SaveAll" Shortcut="Ctrl+Shift+S" OnExecute="save_as_execute"/>
+  <Command x:Name="cmd_export" Label="{Res cmd_export}" SmallIcon="ImageDown" Shortcut="Ctrl+Shift+E" OnExecute="export_execute"/>
+  <!-- Edit. -->
+  <Command x:Name="cmd_undo" Label="{Res cmd_undo}" SmallIcon="Undo2" Shortcut="Ctrl+Z" Enabled="{Binding CanUndo}" OnExecute="undo_execute"/>
+  <Command x:Name="cmd_redo" Label="{Res cmd_redo}" SmallIcon="Redo2" Shortcut="Ctrl+Y" Enabled="{Binding CanRedo}" OnExecute="redo_execute"/>
+  <Command x:Name="cmd_redo_alt" Label="{Res cmd_redo}" Shortcut="Ctrl+Shift+Z" Enabled="{Binding CanRedo}" OnExecute="redo_execute"/>
+  <!-- Selection. -->
+  <Command x:Name="cmd_select_all" Label="{Res cmd_select_all}" SmallIcon="SquareDashed" Shortcut="Ctrl+A" OnExecute="select_all_execute"/>
+  <Command x:Name="cmd_deselect" Label="{Res cmd_deselect}" SmallIcon="X" Shortcut="Ctrl+D" Enabled="{Binding HasSelection}" OnExecute="deselect_execute"/>
+  <Command x:Name="cmd_fill_fg" Label="{Res cmd_fill_fg}" SmallIcon="PaintBucket" Shortcut="Alt+Backspace" Enabled="{Binding CanPaint}" OnExecute="fill_fg_execute"/>
+  <Command x:Name="cmd_fill_bg" Label="{Res cmd_fill_bg}" SmallIcon="PaintBucket" Shortcut="Ctrl+Backspace" Enabled="{Binding CanPaint}" OnExecute="fill_bg_execute"/>
+  <Command x:Name="cmd_clear" Label="{Res cmd_clear}" SmallIcon="Eraser" Shortcut="Delete" Enabled="{Binding CanPaint}" OnExecute="clear_execute"/>
+  <Command x:Name="cmd_crop" Label="{Res cmd_crop}" SmallIcon="Crop" Enabled="{Binding HasSelection}" OnExecute="crop_execute"/>
+  <!-- Layers. -->
+  <Command x:Name="cmd_layer_add" Label="{Res cmd_layer_add}" SmallIcon="Plus" Shortcut="Ctrl+Shift+N" OnExecute="layer_add_execute"/>
+  <Command x:Name="cmd_layer_duplicate" Label="{Res cmd_layer_duplicate}" SmallIcon="Copy" Shortcut="Ctrl+J" OnExecute="layer_duplicate_execute"/>
+  <Command x:Name="cmd_layer_delete" Label="{Res cmd_layer_delete}" SmallIcon="Trash2" OnExecute="layer_delete_execute"/>
+  <Command x:Name="cmd_layer_up" Label="{Res cmd_layer_up}" SmallIcon="ArrowUp" Shortcut="Ctrl+]" OnExecute="layer_up_execute"/>
+  <Command x:Name="cmd_layer_down" Label="{Res cmd_layer_down}" SmallIcon="ArrowDown" Shortcut="Ctrl+[" OnExecute="layer_down_execute"/>
+  <Command x:Name="cmd_layer_rename" Label="{Res cmd_layer_rename}" SmallIcon="Pencil" OnExecute="layer_rename_execute"/>
+  <!-- View. -->
+  <Command x:Name="cmd_zin" Label="{Res cmd_zin}" SmallIcon="ZoomIn" Shortcut="Ctrl+=" OnExecute="zin_execute"/>
+  <Command x:Name="cmd_zout" Label="{Res cmd_zout}" SmallIcon="ZoomOut" Shortcut="Ctrl+-" OnExecute="zout_execute"/>
+  <Command x:Name="cmd_zfit" Label="{Res cmd_zfit}" SmallIcon="Maximize2" Shortcut="Ctrl+0" OnExecute="zfit_execute"/>
+  <Command x:Name="cmd_zreset" Label="{Res cmd_zreset}" SmallIcon="RotateCcw" Shortcut="Ctrl+1" OnExecute="zreset_execute"/>
+
+  <Ribbon x:Name="ribbon" Dock="Top" Tone="Documents" Visible="{Binding ShowEditor}" SelectedTab="{Binding ActiveRibbonTab}">
+    <RibbonQuickAccessToolbar>
+      <RibbonButton x:Name="qat_save" Command="cmd_save"/>
+      <RibbonButton x:Name="qat_undo" Command="cmd_undo"/>
+      <RibbonButton x:Name="qat_redo" Command="cmd_redo"/>
+    </RibbonQuickAccessToolbar>
+    <RibbonBackstage x:Name="backstage" Header="{Res tab_file}" KeyTip="F">
+      <BackstageButton x:Name="bs_new" Label="{Res cmd_new}" SmallIcon="FilePlus" OnClick="new_execute"/>
+      <BackstageButton x:Name="bs_open" Label="{Res cmd_open}" SmallIcon="FolderOpen" OnClick="open_execute"/>
+      <BackstageButton x:Name="bs_save" Label="{Res cmd_save}" SmallIcon="Save" OnClick="save_execute"/>
+      <BackstageButton x:Name="bs_save_as" Label="{Res cmd_save_as}" SmallIcon="SaveAll" OnClick="save_as_execute"/>
+      <BackstageButton x:Name="bs_save_account" Label="{Res bs_save_account}" SmallIcon="Cloud" Visible="{Binding HasSession}" OnClick="save_account_execute"/>
+      <BackstageButton x:Name="bs_export" Label="{Res cmd_export}" SmallIcon="ImageDown" OnClick="export_execute"/>
+      <BackstageSeparator/>
+      <BackstageTab x:Name="bs_info" Header="{Res bs_info}" Icon="Info">
+        <BackstageInfo x:Name="backstage_info" DocumentTitle="{Binding DocTitle}" SizeText="{Binding InfoSize}" LayersText="{Binding InfoLayers}" LocationText="{Binding InfoLocation}"/>
+      </BackstageTab>
+      <BackstageSeparator/>
+      <BackstageButton x:Name="bs_list" Label="{Res bs_list}" SmallIcon="LayoutGrid" OnClick="back_to_list_click"/>
+      <BackstageButton x:Name="bs_close" Label="{Res bs_close}" SmallIcon="X" OnClick="bs_close_click"/>
+    </RibbonBackstage>
+    <RibbonTab x:Name="tab_home" Header="{Res tab_home}" KeyTip="H">
+      <RibbonGroup x:Name="grp_edit" Header="{Res grp_edit}">
+        <RibbonButton Command="cmd_undo" Size="Large"/>
+        <RibbonButton Command="cmd_redo"/>
+      </RibbonGroup>
+      <RibbonGroup x:Name="grp_selection" Header="{Res grp_selection}">
+        <RibbonButton Command="cmd_select_all"/>
+        <RibbonButton Command="cmd_deselect"/>
+        <RibbonButton Command="cmd_fill_fg"/>
+        <RibbonButton Command="cmd_fill_bg"/>
+        <RibbonButton Command="cmd_clear"/>
+        <RibbonButton Command="cmd_crop"/>
+      </RibbonGroup>
+      <RibbonGroup x:Name="grp_layers" Header="{Res grp_layers}">
+        <RibbonButton Command="cmd_layer_add" Size="Large"/>
+        <RibbonButton Command="cmd_layer_duplicate"/>
+        <RibbonButton Command="cmd_layer_delete"/>
+        <RibbonButton Command="cmd_layer_up"/>
+        <RibbonButton Command="cmd_layer_down"/>
+        <RibbonButton Command="cmd_layer_rename"/>
+      </RibbonGroup>
+    </RibbonTab>
+    <RibbonTab x:Name="tab_view" Header="{Res tab_view}" KeyTip="W">
+      <RibbonGroup x:Name="grp_zoom" Header="{Res grp_zoom}">
+        <RibbonButton Command="cmd_zin" Size="Large"/>
+        <RibbonButton Command="cmd_zout"/>
+        <RibbonButton Command="cmd_zfit"/>
+        <RibbonButton Command="cmd_zreset"/>
+      </RibbonGroup>
+    </RibbonTab>
+  </Ribbon>
+
   <DocumentsPage x:Name="documents" Dock="Fill" Visible="{Binding ShowDocuments}" OnCommandRequested="documents_command"/>
-  <EditorPage x:Name="editor" Dock="Fill" Visible="{Binding ShowEditor}" OnBackRequested="editor_back"/>
+
+  <Panel x:Name="editor_area" Dock="Fill" Visible="{Binding ShowEditor}">
+    <OptionsBar x:Name="options_bar" Dock="Top" Height="46" OnOptionChanged="option_changed"/>
+    <!-- The status bar: the message and the pointer on the left, the selection, the size and the zoom on the right. -->
+    <Panel x:Name="status_band" Dock="Bottom" Height="28" BackColor="Surface1">
+      <Panel x:Name="status_rule" Dock="Top" Height="1" BackColor="Border"/>
+      <ZoomControl x:Name="status_zoom" AccessibleName="{Res acc_zoom}" Dock="Right" Width="230" Value="{Binding ZoomPercent}" OnValueChanged="status_zoom_changed" ZoomOutText="{Res zoom_out}" ZoomInText="{Res zoom_in}" ZoomResetText="{Res zoom_reset}" ZoomLabelText="{Res zoom_label}"/>
+      <StatusBar x:Name="status_bar" Dock="Fill">
+        <StatusLabel x:Name="status_message" Text="{Binding MessageText}" Visible="{Binding HasMessage}"/>
+        <StatusLabel x:Name="status_pointer" Text="{Binding PointerText}"/>
+        <StatusLabel x:Name="status_selection" Text="{Binding SelectionText}" Visible="{Binding HasSelection}"/>
+        <StatusLabel x:Name="status_size" Text="{Binding SizeText}"/>
+        <StatusLabel x:Name="status_spring" Spring="true"/>
+      </StatusBar>
+    </Panel>
+    <ToolRail x:Name="tool_rail" AccessibleName="{Res acc_tools}" Dock="Left" Width="48" OnToolSelected="tool_selected"/>
+    <DockArea x:Name="dock" Dock="Fill" StorageKey="kubuno:paintsharp:layerPanels" ViewportColor="#2b2b2b">
+      <DockPanel Title="{Res panel_layers}" Side="Right" Group="layers">
+        <Panel x:Name="layers_host">
+          <LayersPanel x:Name="layers_panel" Dock="Top" Height="122" OnPanelCommand="panel_command"/>
+          <ScrollArea x:Name="layers_scroll" Dock="Fill">
+            <Stack Direction="TopDown">
+              <LayerList x:Name="layer_list" AccessibleName="{Res acc_layers}" OnLayersCommand="layers_command"/>
+            </Stack>
+          </ScrollArea>
+        </Panel>
+      </DockPanel>
+      <Panel x:Name="canvas_host">
+        <LayerCanvas x:Name="canvas" AccessibleName="{Res acc_canvas}" Dock="Fill" OnStateChanged="canvas_state_changed"/>
+      </Panel>
+    </DockArea>
+  </Panel>
 </Panel>

@@ -1,0 +1,16 @@
+<!--
+  New image: the size in pixels and the background (white, black or transparent), as the web's new-document dialog.
+  NewDocumentDialog (new_document_dialog.rs) returns them when the user confirms.
+-->
+<Panel xmlns="https://kubuno.com/views" xmlns:x="https://kubuno.com/views/x" DesignWidth="340" DesignHeight="210" WindowKind="Dialog" Title="{Res new_doc_title}" AcceptButton="ok" CancelButton="cancel">
+  <Label x:Name="w_label" Text="{Res new_doc_width}" ForeColor="TextSecondary" TextAlign="MiddleLeft" X="24" Y="24" Width="100" Height="28"/>
+  <NumericField x:Name="w_box" Value="{Binding DocWidth, Mode=TwoWay}" Minimum="1" Maximum="16000" DecimalPlaces="0" X="132" Y="22" Width="120" Height="32"/>
+  <Label x:Name="w_unit" Text="px" ForeColor="TextTertiary" TextAlign="MiddleLeft" X="260" Y="24" Width="40" Height="28"/>
+  <Label x:Name="h_label" Text="{Res new_doc_height}" ForeColor="TextSecondary" TextAlign="MiddleLeft" X="24" Y="64" Width="100" Height="28"/>
+  <NumericField x:Name="h_box" Value="{Binding DocHeight, Mode=TwoWay}" Minimum="1" Maximum="16000" DecimalPlaces="0" X="132" Y="62" Width="120" Height="32"/>
+  <Label x:Name="h_unit" Text="px" ForeColor="TextTertiary" TextAlign="MiddleLeft" X="260" Y="64" Width="40" Height="28"/>
+  <Label x:Name="bg_label" Text="{Res new_doc_background}" ForeColor="TextSecondary" TextAlign="MiddleLeft" X="24" Y="104" Width="100" Height="28"/>
+  <Dropdown x:Name="bg_box" SelectedValue="{Binding Background, Mode=TwoWay}" ItemsSource="{Binding Backgrounds}" X="132" Y="102" Width="168" Height="32"/>
+  <Button x:Name="cancel" ActionBar.Region="Right" Text="{Res cancel}" Variant="Secondary" Width="96" Height="36" OnClick="cancel_click"/>
+  <Button x:Name="ok" ActionBar.Region="Right" Text="{Res new_doc_create}" Variant="Primary" Width="96" Height="36" OnClick="ok_click"/>
+</Panel>

@@ -1,0 +1,22 @@
+<!--
+  The head of the Layers panel (the web's `LayersPanel.tsx`): the active layer's blend mode and opacity, and the
+  buttons that add, duplicate, move and delete layers. The list of the layers itself (LayerList) sits under it in
+  the window. LayersPanel (layers_panel.rs) shows the values the window gives it and raises the user's edits as
+  PanelCommand.
+-->
+<UserControl xmlns="https://kubuno.com/views" xmlns:x="https://kubuno.com/views/x" xmlns:d="https://kubuno.com/views/design" x:Class="LayersPanel" DesignWidth="260" DesignHeight="120">
+  <Stack Direction="TopDown" Gap="8" Padding="10" Dock="Fill">
+    <Dropdown x:Name="blend_box" SelectedValue="{Binding Blend}" ItemsSource="{Binding Blends}" Enabled="{Binding HasActive}" AccessibleName="{Res layers_blend}" Height="28" OnSelectedValueChanged="blend_changed"/>
+    <Stack Direction="LeftToRight" Gap="8" CrossAlign="Center" Height="24">
+      <Label x:Name="opacity_label" Text="{Binding OpacityText}" d:Text="Opacity 100" Role="Caption" ForeColor="TextSecondary" TextAlign="MiddleLeft" Width="84" Height="24"/>
+      <Slider x:Name="opacity_slider" Minimum="0" Maximum="100" Value="{Binding Opacity}" Enabled="{Binding HasActive}" Width="140" Height="20" OnValueChanged="opacity_changed"/>
+    </Stack>
+    <Stack Direction="LeftToRight" Gap="6" CrossAlign="Center" Height="30">
+      <IconButton x:Name="add_button" Icon="Plus" Diameter="28" Glyph="14" ToolTip="{Res cmd_layer_add}" AccessibleName="{Res cmd_layer_add}" OnClick="add_click"/>
+      <IconButton x:Name="duplicate_button" Icon="Copy" Diameter="28" Glyph="14" ToolTip="{Res cmd_layer_duplicate}" AccessibleName="{Res cmd_layer_duplicate}" Enabled="{Binding HasActive}" OnClick="duplicate_click"/>
+      <IconButton x:Name="up_button" Icon="ArrowUp" Diameter="28" Glyph="14" ToolTip="{Res cmd_layer_up}" AccessibleName="{Res cmd_layer_up}" Enabled="{Binding HasActive}" OnClick="up_click"/>
+      <IconButton x:Name="down_button" Icon="ArrowDown" Diameter="28" Glyph="14" ToolTip="{Res cmd_layer_down}" AccessibleName="{Res cmd_layer_down}" Enabled="{Binding HasActive}" OnClick="down_click"/>
+      <IconButton x:Name="delete_button" Icon="Trash2" Diameter="28" Glyph="14" ToolTip="{Res cmd_layer_delete}" AccessibleName="{Res cmd_layer_delete}" Enabled="{Binding HasActive}" OnClick="delete_click"/>
+    </Stack>
+  </Stack>
+</UserControl>

@@ -130,9 +130,25 @@ impl<K: DocKind> Library<K> {
         serde_json::from_value(v).map_err(|e| Error::Malformed(format!("the {} document is unreadable: {e}", K::KIND.id())))
     }
 
+    /// `GET <path>` for a sub-resource of the collection that has no typed accessor (an Apex page, say).
+    pub fn get_json(&self, path: &str) -> ApiResult<Value> {
+        self.call("GET", path, None)
+    }
+
+    /// Sends `method` `path` with an optional JSON body, for a route of the collection that has no typed accessor
+    /// (PdfWriter's page routes: add, delete, reorder).
+    pub fn request(&self, method: &str, path: &str, body: Option<Value>) -> ApiResult<Value> {
+        self.call(method, path, body)
+    }
+
     /// `PATCH /<collection>/:id { title }`. The server renames the Drive file with it.
     pub fn rename(&self, id: &str, title: &str) -> ApiResult<()> {
         self.call("PATCH", &routes::item(K::KIND, id, ""), Some(json!({ "title": title }))).map(drop)
+    }
+
+    /// `PATCH /<collection>/:id` with `body` (the fields of the row to change: the size of a cropped image...).
+    pub fn patch(&self, id: &str, body: Value) -> ApiResult<()> {
+        self.call("PATCH", &routes::item(K::KIND, id, ""), Some(body)).map(drop)
     }
 
     /// `POST /<collection>/:id/trash`: the reversible delete.

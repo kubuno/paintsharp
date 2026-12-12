@@ -17,5 +17,6 @@ kubuno-paintsharp-layer-core.workspace = true
 kubuno-desktop-sync.workspace = true
 tracing.workspace = true
 
-[dev-dependencies]
 serde_json.workspace = true
+
+[dev-dependencies]

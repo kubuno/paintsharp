@@ -13,3 +13,7 @@ serde = { version = "1", features = ["derive"] }
 # `float_roundtrip` parses every number to the exact double its text names, so a value written back is
 # byte-identical to what the server stored.
 serde_json = { version = "1", features = ["float_roundtrip"] }
+# PNG codec (the layers' pixels are stored as PNG data URLs) and base64: both pure Rust, so the engine still builds
+# for `wasm32-unknown-unknown`, Linux and macOS.
+png    = { version = "0.17", default-features = false }
+base64 = "0.22"

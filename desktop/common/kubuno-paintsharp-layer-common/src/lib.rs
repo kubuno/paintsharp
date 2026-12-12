@@ -10,9 +10,9 @@
 //! app builds and runs anywhere with nothing registered ([`app::run`] with [`platform::Platform::portable`] and
 //! [`app::TextUi`]).
 //!
-//! The editing surface itself is not here yet: the native window opens a document and shows its description in
-//! an empty editor area (phase 2 fills it).
+//! [`local`] reads and writes local `.kblay` files (`--file <path>`), so the editor runs without an account.
 
 pub mod app;
 pub mod library;
+pub mod local;
 pub mod platform;

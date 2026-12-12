@@ -13,7 +13,20 @@
 //! No UI, no Windows API, no clock, no I/O: platform-neutral for `wasm32-unknown-unknown`, Linux and macOS.
 //! Identifiers and timestamps are kept as the strings the server sends (UUIDs, RFC 3339).
 
+#![allow(clippy::chunks_exact_to_as_chunks)]
+
+pub mod bitmap;
+pub mod blend;
+pub mod brush;
+pub mod codec;
+pub mod compose;
+pub mod doc;
+pub mod editor;
+pub mod fill;
+pub mod history;
 pub mod model;
+pub mod selection;
+pub mod view;
 
 pub use model::{
     LayerDoc, LayerDocSummary, LayerKind, LayerMask, LayerStructureItem, LayerStructureSave, NewLayerDoc, DEFAULT_DPI,

@@ -52,8 +52,11 @@ pub enum LayerKind {
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct LayerMask {
+    #[serde(default)]
     pub enabled: bool,
+    #[serde(default)]
     pub inverted: bool,
+    #[serde(default)]
     pub layer_id: String,
 }
 
