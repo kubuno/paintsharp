@@ -1,5 +1,8 @@
 //! The Windows integration: the override of desktop/common's launch rules.
 
+pub mod canvas_surface;
+pub mod png;
+
 use kubuno_paintsharp_apex_common::platform::{LaunchRules, Platform};
 
 /// The command line on Windows: a Debug build under a debugger shows the offline sample header unless

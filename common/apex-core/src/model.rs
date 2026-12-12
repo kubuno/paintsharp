@@ -70,6 +70,9 @@ pub struct Artboard {
     pub height: f64,
     #[serde(default)]
     pub background: String,
+    /// Fields this version does not model, written back as they came.
+    #[serde(flatten)]
+    pub extra: Map<String, Value>,
 }
 
 /// The content of a page (`data` of `GET /vectors/:id/pages/:pid`, the body of `PUT .../data`).
@@ -82,15 +85,19 @@ pub struct ApexPageData {
     pub elements: Vec<Value>,
     #[serde(default)]
     pub guides: Vec<Value>,
+    /// Page-level fields this version does not model, written back as they came.
+    #[serde(flatten)]
+    pub extra: Map<String, Value>,
 }
 
 impl ApexPageData {
     /// A page with one artboard, like the server's empty page (1920 x 1080 at 80, 80, white).
     pub fn with_artboard(id: impl Into<String>) -> Self {
         Self {
-            artboards: vec![Artboard { id: id.into(), name: "Artboard 1".into(), x: 80.0, y: 80.0, width: 1920.0, height: 1080.0, background: "white".into() }],
+            artboards: vec![Artboard { id: id.into(), name: "Artboard 1".into(), x: 80.0, y: 80.0, width: 1920.0, height: 1080.0, background: "white".into(), extra: Map::new() }],
             elements: Vec::new(),
             guides: Vec::new(),
+            extra: Map::new(),
         }
     }
 }

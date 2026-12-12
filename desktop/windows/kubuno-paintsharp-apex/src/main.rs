@@ -1,7 +1,7 @@
 //! Kubuno Apex for Windows (`kubuno-paintsharp-apex.exe`) - the app of desktop/common with the Windows platform registered
 //! and the Apex window as its user interface.
 //!
-//! `kubuno-paintsharp-apex.exe [--dark] [--culture fr|en] [--no-splash] [--sample] [--doc <id>]`
+//! `kubuno-paintsharp-apex.exe [--culture fr|en] [--no-splash] [--sample] [--doc <id>]`
 
 // A GUI application: no console window, in Debug too.
 #![windows_subsystem = "windows"]

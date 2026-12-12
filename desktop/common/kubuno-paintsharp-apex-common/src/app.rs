@@ -1,6 +1,6 @@
 //! Starting the app: what every OS entry point does, in one place.
 //!
-//! `kubuno-paintsharp-apex [--dark] [--culture fr|en] [--no-splash] [--text] [--sample] [--doc <id>]`
+//! `kubuno-paintsharp-apex [--culture fr|en] [--no-splash] [--text] [--sample] [--doc <id>] [--file <path>]`
 
 use crate::library::{self, DocRow};
 use crate::platform::{self, Platform, UiHost};
@@ -11,10 +11,11 @@ pub const PROGRAM: &str = "kubuno-paintsharp-apex";
 /// How the app starts (its command line).
 #[derive(Debug, Clone, Default, PartialEq)]
 pub struct Options {
-    pub dark: bool,
     pub culture: Option<String>,
     /// `--doc <id>`: a document of the server to open straight away.
     pub doc: Option<String>,
+    /// `--file <path>`: a local `.kbvec` file to open straight away (read and written in the web editor's format).
+    pub file: Option<std::path::PathBuf>,
     /// The title bar's header shows the offline sample instead of the account's.
     pub sample: bool,
     /// `--text`: the text interface, even where a window can open.
@@ -33,9 +34,9 @@ impl Options {
         let mut args = args.into_iter();
         while let Some(a) = args.next() {
             match a.as_str() {
-                "--dark" => o.dark = true,
                 "--culture" => o.culture = args.next(),
                 "--doc" => o.doc = args.next(),
+                "--file" => o.file = args.next().map(std::path::PathBuf::from),
                 "--sample" => o.sample = true,
                 "--text" => o.text = true,
                 _ => {}
@@ -132,9 +133,10 @@ mod tests {
 
     #[test]
     fn the_command_line_names_the_switches() {
-        let o = Options::parse(["--dark", "--culture", "en", "--text", "--doc", "3f2a", "--no-splash", "stray"].map(String::from));
-        assert!(o.dark && o.text);
+        let o = Options::parse(["--culture", "en", "--text", "--doc", "3f2a", "--file", "C:\\a b\\x.kbvec", "--no-splash", "stray"].map(String::from));
+        assert!(o.text);
         assert_eq!((o.culture.as_deref(), o.doc.as_deref()), (Some("en"), Some("3f2a")));
+        assert_eq!(o.file.as_deref(), Some(std::path::Path::new("C:\\a b\\x.kbvec")));
         assert!(!Options::parse(Vec::new()).sample);
         assert!(Options::parse(["--sample".to_string()]).sample);
     }

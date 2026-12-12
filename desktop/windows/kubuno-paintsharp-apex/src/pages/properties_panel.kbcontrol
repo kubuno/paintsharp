@@ -1,0 +1,98 @@
+<!--
+  The properties panel (the web editor's right panel): the selection's position, size and rotation, the align
+  buttons, the fill, the stroke (colour, width, opacity, caps, joins, dashes), the opacity and, for a text, its
+  content and font. PropertiesPanel (properties_panel.rs) shows the selection the window gives it and raises the
+  edits as one PropertyEdited event.
+-->
+<UserControl xmlns="https://kubuno.com/views" xmlns:x="https://kubuno.com/views/x" xmlns:d="https://kubuno.com/views/design" x:Class="PropertiesPanel" DesignWidth="260" DesignHeight="720">
+  <Label x:Name="hint" Text="{Res props_hint}" Role="Caption" ForeColor="TextTertiary" Overflow="Wrap" TextAlign="TopCenter" Visible="{Binding ShowHint}" X="16" Y="16" Width="228" Height="60" Anchor="Top, Left, Right"/>
+  <ScrollArea x:Name="scroll" Visible="{Binding ShowProps}" X="0" Y="0" Width="260" Height="720" Anchor="Top, Bottom, Left, Right">
+    <Stack Direction="TopDown" Gap="14" Padding="12">
+      <Stack Direction="TopDown" Gap="8">
+        <Label Text="{Res props_transform}" Role="Caption" ForeColor="TextTertiary" Height="16"/>
+        <Stack Direction="LeftToRight" Gap="8" Height="46">
+          <Stack Direction="TopDown" Gap="2" Width="106">
+            <Label Text="X" Role="Micro" ForeColor="TextTertiary" Height="14"/>
+            <NumericField Minimum="-1000000" Maximum="1000000" DecimalPlaces="1" Value="{Binding PosX}" Height="28" OnValueChanged="pos_x_changed"/>
+          </Stack>
+          <Stack Direction="TopDown" Gap="2" Width="106">
+            <Label Text="Y" Role="Micro" ForeColor="TextTertiary" Height="14"/>
+            <NumericField Minimum="-1000000" Maximum="1000000" DecimalPlaces="1" Value="{Binding PosY}" Height="28" OnValueChanged="pos_y_changed"/>
+          </Stack>
+        </Stack>
+        <Stack Direction="LeftToRight" Gap="8" Height="46">
+          <Stack Direction="TopDown" Gap="2" Width="106">
+            <Label Text="{Res props_width}" Role="Micro" ForeColor="TextTertiary" Height="14"/>
+            <NumericField Minimum="0.01" Maximum="1000000" DecimalPlaces="1" Value="{Binding PosW}" Height="28" OnValueChanged="pos_w_changed"/>
+          </Stack>
+          <Stack Direction="TopDown" Gap="2" Width="106">
+            <Label Text="{Res props_height}" Role="Micro" ForeColor="TextTertiary" Height="14"/>
+            <NumericField Minimum="0.01" Maximum="1000000" DecimalPlaces="1" Value="{Binding PosH}" Height="28" OnValueChanged="pos_h_changed"/>
+          </Stack>
+        </Stack>
+        <Stack Direction="TopDown" Gap="2" Visible="{Binding CanRotate}">
+          <Label Text="{Res props_rotation}" Role="Micro" ForeColor="TextTertiary" Height="14"/>
+          <NumericField Minimum="-360" Maximum="360" DecimalPlaces="1" Value="{Binding Rotation}" Width="106" Height="28" OnValueChanged="rotation_changed"/>
+        </Stack>
+        <Stack Direction="TopDown" Gap="2" Visible="{Binding IsRect}">
+          <Label Text="{Res props_radius}" Role="Micro" ForeColor="TextTertiary" Height="14"/>
+          <NumericField Minimum="0" Maximum="100000" DecimalPlaces="1" Value="{Binding Radius}" Width="106" Height="28" OnValueChanged="radius_changed"/>
+        </Stack>
+      </Stack>
+      <Stack Direction="TopDown" Gap="6">
+        <Label Text="{Res props_align}" Role="Caption" ForeColor="TextTertiary" Height="16"/>
+        <Stack Direction="LeftToRight" Gap="4" Height="28">
+          <Button Icon="AlignHorizontalJustifyStart" Variant="Secondary" Size="Sm" ToolTip="{Res align_left}" AccessibleName="{Res align_left}" Width="36" Height="28" OnClick="align_left_click"/>
+          <Button Icon="AlignHorizontalJustifyCenter" Variant="Secondary" Size="Sm" ToolTip="{Res align_hcenter}" AccessibleName="{Res align_hcenter}" Width="36" Height="28" OnClick="align_hcenter_click"/>
+          <Button Icon="AlignHorizontalJustifyEnd" Variant="Secondary" Size="Sm" ToolTip="{Res align_right}" AccessibleName="{Res align_right}" Width="36" Height="28" OnClick="align_right_click"/>
+          <Button Icon="AlignVerticalJustifyStart" Variant="Secondary" Size="Sm" ToolTip="{Res align_top}" AccessibleName="{Res align_top}" Width="36" Height="28" OnClick="align_top_click"/>
+          <Button Icon="AlignVerticalJustifyCenter" Variant="Secondary" Size="Sm" ToolTip="{Res align_vcenter}" AccessibleName="{Res align_vcenter}" Width="36" Height="28" OnClick="align_vcenter_click"/>
+          <Button Icon="AlignVerticalJustifyEnd" Variant="Secondary" Size="Sm" ToolTip="{Res align_bottom}" AccessibleName="{Res align_bottom}" Width="36" Height="28" OnClick="align_bottom_click"/>
+        </Stack>
+      </Stack>
+      <Stack Direction="TopDown" Gap="8">
+        <CheckBox Text="{Res props_fill}" Checked="{Binding HasFill}" Height="20" OnCheckedChanged="fill_enabled_changed"/>
+        <Stack Direction="LeftToRight" Gap="8" CrossAlign="Center" Height="28" Visible="{Binding HasFill}">
+          <ColorField Color="{Binding FillColor}" Width="28" Height="28" OnValueChanged="fill_color_changed"/>
+          <NumericField Minimum="0" Maximum="100" DecimalPlaces="0" Value="{Binding FillOpacity}" Width="80" Height="28" OnValueChanged="fill_opacity_changed"/>
+          <Label Text="%" Role="Caption" ForeColor="TextTertiary" Height="16"/>
+        </Stack>
+      </Stack>
+      <Stack Direction="TopDown" Gap="8">
+        <CheckBox Text="{Res props_stroke}" Checked="{Binding HasStroke}" Height="20" OnCheckedChanged="stroke_enabled_changed"/>
+        <Stack Direction="TopDown" Gap="8" Visible="{Binding HasStroke}">
+          <Stack Direction="LeftToRight" Gap="8" CrossAlign="Center" Height="28">
+            <ColorField Color="{Binding StrokeColor}" Width="28" Height="28" OnValueChanged="stroke_color_changed"/>
+            <NumericField Minimum="0.1" Maximum="1000" Increment="0.5" DecimalPlaces="1" Value="{Binding StrokeWidth}" Width="80" Height="28" OnValueChanged="stroke_width_changed"/>
+            <NumericField Minimum="0" Maximum="100" DecimalPlaces="0" Value="{Binding StrokeOpacity}" Width="64" Height="28" OnValueChanged="stroke_opacity_changed"/>
+            <Label Text="%" Role="Caption" ForeColor="TextTertiary" Height="16"/>
+          </Stack>
+          <Label Text="{Res props_cap}" Role="Micro" ForeColor="TextTertiary" Height="14"/>
+          <Dropdown SelectedValue="{Binding Cap}" ItemsSource="{Binding Caps}" Height="28" OnSelectedValueChanged="cap_changed"/>
+          <Label Text="{Res props_join}" Role="Micro" ForeColor="TextTertiary" Height="14"/>
+          <Dropdown SelectedValue="{Binding Join}" ItemsSource="{Binding Joins}" Height="28" OnSelectedValueChanged="join_changed"/>
+          <CheckBox Text="{Res props_dashed}" Checked="{Binding Dashed}" Height="20" OnCheckedChanged="dashed_changed"/>
+        </Stack>
+      </Stack>
+      <Stack Direction="TopDown" Gap="4">
+        <Label Text="{Binding OpacityText}" Role="Caption" ForeColor="TextTertiary" Height="16"/>
+        <Slider Minimum="0" Maximum="100" Value="{Binding Opacity}" Height="20" OnValueChanged="opacity_changed"/>
+      </Stack>
+      <Stack Direction="TopDown" Gap="8" Visible="{Binding IsText}">
+        <Label Text="{Res props_text}" Role="Caption" ForeColor="TextTertiary" Height="16"/>
+        <TextArea Text="{Binding Text}" Height="52" OnTextChanged="text_changed"/>
+        <Stack Direction="LeftToRight" Gap="8" CrossAlign="Center" Height="28">
+          <NumericField Minimum="1" Maximum="1000" DecimalPlaces="0" Value="{Binding FontSize}" Width="80" Height="28" OnValueChanged="font_size_changed"/>
+          <CheckBox Text="{Res props_bold}" Checked="{Binding Bold}" Height="20" OnCheckedChanged="bold_changed"/>
+          <CheckBox Text="{Res props_italic}" Checked="{Binding Italic}" Height="20" OnCheckedChanged="italic_changed"/>
+        </Stack>
+        <Dropdown SelectedValue="{Binding TextAlign}" ItemsSource="{Binding Aligns}" Height="28" OnSelectedValueChanged="text_align_changed"/>
+      </Stack>
+      <Stack Direction="LeftToRight" Gap="4" Height="28">
+        <Button Text="{Res cmd_group}" Icon="Group" Variant="Secondary" Size="Sm" Enabled="{Binding CanGroup}" Width="110" Height="28" OnClick="group_click"/>
+        <Button Text="{Res cmd_ungroup}" Icon="Ungroup" Variant="Secondary" Size="Sm" Enabled="{Binding CanUngroup}" Width="110" Height="28" OnClick="ungroup_click"/>
+      </Stack>
+      <Button Text="{Res cmd_delete}" Icon="Trash2" Variant="Danger" Size="Sm" Height="30" OnClick="delete_click"/>
+    </Stack>
+  </ScrollArea>
+</UserControl>

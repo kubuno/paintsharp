@@ -1,13 +1,14 @@
 <!--
-  Kubuno Apex's window, laid out like the web module's start page (ModuleHome): the tall 64-DIP title bar of
-  the Paintsharp editors with the waffle and the account menus, then the body. The body shows the account's
-  documents (DocumentsPage: the framework's StartPage, recent files and browser, with New) until one is opened,
-  then the editor area (EditorPage: an empty placeholder until the editing surface is ported). A right click on a
-  document opens Open / Rename / Move to trash.
+  Kubuno Apex's window, laid out like the web editor (ApexEditorPage.tsx): the tall title bar of the
+  Paintsharp editors with the waffle and the account menus, then the body. The body shows the account's vector
+  projects (DocumentsPage: the framework's StartPage) until one is opened - from the account, or from a local
+  `.kbvec` file with `--file <path>` - then the editor: the ribbon (File, Home, View), the status bar with the zoom
+  and the unsaved marker, the tools column at the left, and the dock with the canvas in the middle, the layers
+  and the properties on the right.
 -->
-<Panel xmlns="https://kubuno.com/views" xmlns:x="https://kubuno.com/views/x" DesignWidth="1280" DesignHeight="760" Title="{Binding WindowTitle}" Icon="{Res app_icon}" ShowIcon="false"
+<Panel xmlns="https://kubuno.com/views" xmlns:x="https://kubuno.com/views/x" DesignWidth="1440" DesignHeight="860" Title="{Binding WindowTitle}" Icon="{Res app_icon}" ShowIcon="false"
        TitleBarStyle="Tall" ShowWaffle="true" ShowAccount="true"
-       OnLoad="apex_window_load">
+       OnLoad="apex_window_load" OnFormClosing="apex_window_closing">
   <!-- A document's right-click menu (the start page's `menu` command). -->
   <Command x:Name="cmd_start_open" Label="{Res start_open}" SmallIcon="FolderOpen" OnExecute="start_open_execute"/>
   <Command x:Name="cmd_start_rename" Label="{Res start_rename}" SmallIcon="Pencil" OnExecute="start_rename_execute"/>
@@ -19,6 +20,161 @@
     <MenuItem Command="cmd_start_delete"/>
   </ContextMenu>
 
+  <!-- Tools (V A M/R L \ P T H Z on the canvas; polygon and star from the ribbon). -->
+  <Command x:Name="cmd_tool_select" Label="{Res tool_select}" SmallIcon="MousePointer2" IsCheckable="true" Checked="{Binding ToolSelect}" OnExecute="tool_select_execute"/>
+  <Command x:Name="cmd_tool_node" Label="{Res tool_node}" SmallIcon="MousePointer" IsCheckable="true" Checked="{Binding ToolNode}" OnExecute="tool_node_execute"/>
+  <Command x:Name="cmd_tool_rect" Label="{Res tool_rect}" SmallIcon="Square" IsCheckable="true" Checked="{Binding ToolRect}" OnExecute="tool_rect_execute"/>
+  <Command x:Name="cmd_tool_ellipse" Label="{Res tool_ellipse}" SmallIcon="Circle" IsCheckable="true" Checked="{Binding ToolEllipse}" OnExecute="tool_ellipse_execute"/>
+  <Command x:Name="cmd_tool_line" Label="{Res tool_line}" SmallIcon="Slash" IsCheckable="true" Checked="{Binding ToolLine}" OnExecute="tool_line_execute"/>
+  <Command x:Name="cmd_tool_polygon" Label="{Res tool_polygon}" SmallIcon="Hexagon" IsCheckable="true" Checked="{Binding ToolPolygon}" OnExecute="tool_polygon_execute"/>
+  <Command x:Name="cmd_tool_star" Label="{Res tool_star}" SmallIcon="Star" IsCheckable="true" Checked="{Binding ToolStar}" OnExecute="tool_star_execute"/>
+  <Command x:Name="cmd_tool_pen" Label="{Res tool_pen}" SmallIcon="PenTool" IsCheckable="true" Checked="{Binding ToolPen}" OnExecute="tool_pen_execute"/>
+  <Command x:Name="cmd_tool_text" Label="{Res tool_text}" SmallIcon="Type" IsCheckable="true" Checked="{Binding ToolText}" OnExecute="tool_text_execute"/>
+  <Command x:Name="cmd_tool_hand" Label="{Res tool_hand}" SmallIcon="Hand" IsCheckable="true" Checked="{Binding ToolHand}" OnExecute="tool_hand_execute"/>
+  <Command x:Name="cmd_tool_zoom" Label="{Res tool_zoom}" SmallIcon="ZoomIn" IsCheckable="true" Checked="{Binding ToolZoom}" OnExecute="tool_zoom_execute"/>
+  <!-- File. -->
+  <Command x:Name="cmd_save" Label="{Res cmd_save}" SmallIcon="Save" Shortcut="Ctrl+S" OnExecute="save_execute"/>
+  <Command x:Name="cmd_save_as" Label="{Res cmd_save_as}" SmallIcon="Download" Shortcut="Ctrl+Shift+S" OnExecute="save_as_execute"/>
+  <Command x:Name="cmd_open_file" Label="{Res cmd_open_file}" SmallIcon="FolderOpen" Shortcut="Ctrl+O" OnExecute="open_file_execute"/>
+  <Command x:Name="cmd_export_svg" Label="{Res cmd_export_svg}" SmallIcon="FileCode" OnExecute="export_svg_execute"/>
+  <Command x:Name="cmd_export_png" Label="{Res cmd_export_png}" SmallIcon="FileImage" OnExecute="export_png_execute"/>
+  <!-- Editing. -->
+  <Command x:Name="cmd_undo" Label="{Res cmd_undo}" SmallIcon="Undo2" Shortcut="Ctrl+Z" Enabled="{Binding CanUndo}" OnExecute="undo_execute"/>
+  <Command x:Name="cmd_redo" Label="{Res cmd_redo}" SmallIcon="Redo2" Shortcut="Ctrl+Y" Enabled="{Binding CanRedo}" OnExecute="redo_execute"/>
+  <Command x:Name="cmd_redo_alt" Label="{Res cmd_redo}" Shortcut="Ctrl+Shift+Z" Enabled="{Binding CanRedo}" OnExecute="redo_execute"/>
+  <Command x:Name="cmd_copy" Label="{Res cmd_copy}" SmallIcon="Copy" Enabled="{Binding HasSelection}" OnExecute="copy_execute"/>
+  <Command x:Name="cmd_cut" Label="{Res cmd_cut}" SmallIcon="Scissors" Enabled="{Binding HasSelection}" OnExecute="cut_execute"/>
+  <Command x:Name="cmd_paste" Label="{Res cmd_paste}" SmallIcon="ClipboardPaste" OnExecute="paste_execute"/>
+  <Command x:Name="cmd_duplicate" Label="{Res cmd_duplicate}" SmallIcon="CopyPlus" Enabled="{Binding HasSelection}" OnExecute="duplicate_execute"/>
+  <Command x:Name="cmd_delete" Label="{Res cmd_delete}" SmallIcon="Trash2" Enabled="{Binding HasSelection}" OnExecute="delete_execute"/>
+  <Command x:Name="cmd_select_all" Label="{Res cmd_select_all}" SmallIcon="Layers" OnExecute="select_all_execute"/>
+  <!-- Arrange. -->
+  <Command x:Name="cmd_front" Label="{Res cmd_front}" SmallIcon="BringToFront" Enabled="{Binding HasSelection}" OnExecute="front_execute"/>
+  <Command x:Name="cmd_forward" Label="{Res cmd_forward}" SmallIcon="ArrowUp" Enabled="{Binding HasSelection}" OnExecute="forward_execute"/>
+  <Command x:Name="cmd_backward" Label="{Res cmd_backward}" SmallIcon="ArrowDown" Enabled="{Binding HasSelection}" OnExecute="backward_execute"/>
+  <Command x:Name="cmd_back" Label="{Res cmd_back}" SmallIcon="SendToBack" Enabled="{Binding HasSelection}" OnExecute="back_execute"/>
+  <Command x:Name="cmd_group" Label="{Res cmd_group}" SmallIcon="Group" Enabled="{Binding CanGroup}" OnExecute="group_execute"/>
+  <Command x:Name="cmd_ungroup" Label="{Res cmd_ungroup}" SmallIcon="Ungroup" Enabled="{Binding CanUngroup}" OnExecute="ungroup_execute"/>
+  <Command x:Name="cmd_lock" Label="{Res cmd_lock}" SmallIcon="Lock" Enabled="{Binding HasSelection}" OnExecute="lock_execute"/>
+  <Command x:Name="cmd_hide" Label="{Res cmd_hide}" SmallIcon="EyeOff" Enabled="{Binding HasSelection}" OnExecute="hide_execute"/>
+  <Command x:Name="cmd_to_path" Label="{Res cmd_to_path}" SmallIcon="Spline" Enabled="{Binding HasSelection}" OnExecute="outline_execute"/>
+  <!-- Align. -->
+  <Command x:Name="cmd_al_left" Label="{Res align_left}" SmallIcon="AlignHorizontalJustifyStart" Enabled="{Binding HasSelection}" OnExecute="al_left_execute"/>
+  <Command x:Name="cmd_al_hcenter" Label="{Res align_hcenter}" SmallIcon="AlignHorizontalJustifyCenter" Enabled="{Binding HasSelection}" OnExecute="al_hcenter_execute"/>
+  <Command x:Name="cmd_al_right" Label="{Res align_right}" SmallIcon="AlignHorizontalJustifyEnd" Enabled="{Binding HasSelection}" OnExecute="al_right_execute"/>
+  <Command x:Name="cmd_al_top" Label="{Res align_top}" SmallIcon="AlignVerticalJustifyStart" Enabled="{Binding HasSelection}" OnExecute="al_top_execute"/>
+  <Command x:Name="cmd_al_vcenter" Label="{Res align_vcenter}" SmallIcon="AlignVerticalJustifyCenter" Enabled="{Binding HasSelection}" OnExecute="al_vcenter_execute"/>
+  <Command x:Name="cmd_al_bottom" Label="{Res align_bottom}" SmallIcon="AlignVerticalJustifyEnd" Enabled="{Binding HasSelection}" OnExecute="al_bottom_execute"/>
+  <!-- View. -->
+  <Command x:Name="cmd_zin" Label="{Res cmd_zin}" SmallIcon="ZoomIn" OnExecute="zin_execute"/>
+  <Command x:Name="cmd_zout" Label="{Res cmd_zout}" SmallIcon="ZoomOut" OnExecute="zout_execute"/>
+  <Command x:Name="cmd_zfit" Label="{Res cmd_zfit}" SmallIcon="Maximize2" OnExecute="zfit_execute"/>
+  <Command x:Name="cmd_zreset" Label="{Res cmd_zreset}" SmallIcon="RotateCcw" OnExecute="zreset_execute"/>
+  <Command x:Name="cmd_snap" Label="{Res cmd_snap}" SmallIcon="Magnet" IsCheckable="true" Checked="{Binding Snapping}" OnExecute="snap_execute"/>
+
   <DocumentsPage x:Name="documents" Dock="Fill" Visible="{Binding ShowDocuments}" OnCommandRequested="documents_command"/>
-  <EditorPage x:Name="editor" Dock="Fill" Visible="{Binding ShowEditor}" OnBackRequested="editor_back"/>
+
+  <Panel x:Name="editor_host" Dock="Fill" Visible="{Binding ShowEditor}">
+    <Ribbon x:Name="ribbon" Dock="Top" Tone="Documents" SelectedTab="{Binding ActiveRibbonTab}">
+      <RibbonQuickAccessToolbar>
+        <RibbonButton x:Name="qat_save" Command="cmd_save"/>
+        <RibbonButton x:Name="qat_undo" Command="cmd_undo"/>
+        <RibbonButton x:Name="qat_redo" Command="cmd_redo"/>
+      </RibbonQuickAccessToolbar>
+      <RibbonBackstage x:Name="backstage" Header="{Res tab_file}" KeyTip="F">
+        <BackstageButton x:Name="bs_save" Label="{Res cmd_save}" SmallIcon="Save" OnClick="save_execute"/>
+        <BackstageButton x:Name="bs_save_as" Label="{Res cmd_save_as}" SmallIcon="Download" OnClick="save_as_execute"/>
+        <BackstageButton x:Name="bs_open_file" Label="{Res cmd_open_file}" SmallIcon="FolderOpen" OnClick="open_file_execute"/>
+        <BackstageButton x:Name="bs_export_svg" Label="{Res cmd_export_svg}" SmallIcon="FileCode" OnClick="export_svg_execute"/>
+        <BackstageButton x:Name="bs_export_png" Label="{Res cmd_export_png}" SmallIcon="FileImage" OnClick="export_png_execute"/>
+        <BackstageButton x:Name="bs_close" Label="{Res bs_close}" SmallIcon="X" OnClick="bs_close_click"/>
+      </RibbonBackstage>
+      <RibbonTab x:Name="tab_home" Header="{Res tab_home}" KeyTip="H">
+        <RibbonGroup x:Name="grp_tools" Header="{Res grp_tools}">
+          <RibbonToggleButton Command="cmd_tool_select"/>
+          <RibbonToggleButton Command="cmd_tool_node"/>
+          <RibbonToggleButton Command="cmd_tool_rect"/>
+          <RibbonToggleButton Command="cmd_tool_ellipse"/>
+          <RibbonToggleButton Command="cmd_tool_line"/>
+          <RibbonToggleButton Command="cmd_tool_polygon"/>
+          <RibbonToggleButton Command="cmd_tool_star"/>
+          <RibbonToggleButton Command="cmd_tool_pen"/>
+          <RibbonToggleButton Command="cmd_tool_text"/>
+          <RibbonToggleButton Command="cmd_tool_hand"/>
+          <RibbonToggleButton Command="cmd_tool_zoom"/>
+        </RibbonGroup>
+        <RibbonGroup x:Name="grp_clip" Header="{Res grp_clip}">
+          <RibbonButton Command="cmd_paste"/>
+          <RibbonButton Command="cmd_copy"/>
+          <RibbonButton Command="cmd_cut"/>
+          <RibbonButton Command="cmd_duplicate"/>
+        </RibbonGroup>
+        <RibbonGroup x:Name="grp_edit" Header="{Res grp_edit}">
+          <RibbonButton Command="cmd_undo"/>
+          <RibbonButton Command="cmd_redo"/>
+          <RibbonButton Command="cmd_delete"/>
+          <RibbonButton Command="cmd_select_all"/>
+        </RibbonGroup>
+        <RibbonGroup x:Name="grp_style" Header="{Res grp_style}">
+          <RibbonColorPicker x:Name="fill_picker" Label="{Res cmd_fill}" SmallIcon="Square" SelectedColor="{Binding FillColor}" OnSelectedColorChanged="fill_picked"/>
+          <RibbonColorPicker x:Name="stroke_picker" Label="{Res cmd_stroke}" SmallIcon="Slash" SelectedColor="{Binding StrokeColor}" OnSelectedColorChanged="stroke_picked"/>
+        </RibbonGroup>
+        <RibbonGroup x:Name="grp_arrange" Header="{Res grp_arrange}">
+          <RibbonButton Command="cmd_front"/>
+          <RibbonButton Command="cmd_forward"/>
+          <RibbonButton Command="cmd_backward"/>
+          <RibbonButton Command="cmd_back"/>
+          <RibbonButton Command="cmd_group"/>
+          <RibbonButton Command="cmd_ungroup"/>
+          <RibbonButton Command="cmd_lock"/>
+          <RibbonButton Command="cmd_hide"/>
+          <RibbonButton Command="cmd_to_path"/>
+        </RibbonGroup>
+        <RibbonGroup x:Name="grp_align" Header="{Res grp_align}">
+          <RibbonButton Command="cmd_al_left"/>
+          <RibbonButton Command="cmd_al_hcenter"/>
+          <RibbonButton Command="cmd_al_right"/>
+          <RibbonButton Command="cmd_al_top"/>
+          <RibbonButton Command="cmd_al_vcenter"/>
+          <RibbonButton Command="cmd_al_bottom"/>
+        </RibbonGroup>
+      </RibbonTab>
+      <RibbonTab x:Name="tab_view" Header="{Res tab_view}" KeyTip="W">
+        <RibbonGroup x:Name="grp_zoom" Header="{Res grp_zoom}">
+          <RibbonButton Command="cmd_zin"/>
+          <RibbonButton Command="cmd_zout"/>
+          <RibbonButton Command="cmd_zfit"/>
+          <RibbonButton Command="cmd_zreset"/>
+        </RibbonGroup>
+        <RibbonGroup x:Name="grp_show" Header="{Res grp_show}">
+          <RibbonToggleButton Command="cmd_snap"/>
+        </RibbonGroup>
+      </RibbonTab>
+    </Ribbon>
+
+    <!-- The status bar: the tool, the selection and the saved state; the zoom on the right. -->
+    <Panel x:Name="status_band" Dock="Bottom" Height="28" BackColor="Surface1">
+      <Panel x:Name="status_rule" Dock="Top" Height="1" BackColor="Border"/>
+      <ZoomControl x:Name="status_zoom" AccessibleName="{Res acc_zoom}" Dock="Right" Width="230" Value="{Binding ZoomPercent}" OnValueChanged="status_zoom_changed" ZoomOutText="{Res zoom_out}" ZoomInText="{Res zoom_in}" ZoomResetText="{Res zoom_reset}" ZoomLabelText="{Res zoom_label}"/>
+      <StatusBar x:Name="status_bar" Dock="Fill">
+        <StatusLabel x:Name="status_tool" Text="{Binding ToolStatus}"/>
+        <StatusLabel x:Name="status_selection" Text="{Binding SelectionStatus}"/>
+        <StatusLabel x:Name="status_state" Text="{Binding SaveStatus}"/>
+      </StatusBar>
+    </Panel>
+
+    <ToolColumn x:Name="tools" AccessibleName="{Res acc_tools}" Dock="Left" Width="44" OnToolSelected="tool_column_selected"/>
+
+    <DockArea x:Name="dock" Dock="Fill" StorageKey="kubuno:paintsharp:apexPanels" ViewportColor="#e4e5e8">
+      <DockPanel Title="{Res panel_layers}" Side="Right" Group="layers">
+        <LayerTree x:Name="layers" AccessibleName="{Res acc_layers}" Dock="Fill" OnLayerCommand="layers_command"/>
+      </DockPanel>
+      <DockPanel Title="{Res panel_props}" Side="Right" Group="props">
+        <PropertiesPanel x:Name="props" AccessibleName="{Res acc_props}" Dock="Fill" OnPropertyEdited="props_edited"/>
+      </DockPanel>
+      <Panel x:Name="canvas_host">
+        <ApexCanvas x:Name="canvas" AccessibleName="{Res acc_canvas}" Dock="Fill" OnStateChanged="canvas_state_changed"/>
+      </Panel>
+    </DockArea>
+  </Panel>
 </Panel>

@@ -27,6 +27,13 @@ kubuno-desktop = { workspace = true }
 kubuno-desktop-shell-controls.workspace = true
 kubuno-desktop-header-data.workspace    = true
 kubuno-desktop-sync.workspace           = true
+# The Apex engine shared with the other clients (common/apex-core): the editor, the gestures, the renderer (the
+# `render::Surface` the canvas implements) and the SVG export.
+kubuno-paintsharp-apex-core.workspace = true
+# The Canvas v2 vocabulary (`gfx`: paths, brushes, pens, text layouts) the owner-drawn controls paint with.
+kubuno-drive-desktop-app-controls.workspace = true
+kubuno-desktop-raster.workspace = true
+serde_json.workspace = true
 
 [build-dependencies]
 embed-manifest = "1.4"

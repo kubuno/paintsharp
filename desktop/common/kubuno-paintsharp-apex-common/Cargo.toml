@@ -16,6 +16,4 @@ kubuno-paintsharp-apex-core.workspace = true
 # The shell's token broker (the app never holds a password or a refresh token).
 kubuno-desktop-sync.workspace = true
 tracing.workspace = true
-
-[dev-dependencies]
 serde_json.workspace = true

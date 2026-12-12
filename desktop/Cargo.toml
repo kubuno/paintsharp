@@ -92,6 +92,7 @@ kubuno-desktop                    = { git = "https://github.com/kubuno/core", ta
 kubuno-desktop-shell-controls     = { git = "https://github.com/kubuno/core", tag = "desktop-v0.1.15-alpha" }
 kubuno-desktop-header-data        = { git = "https://github.com/kubuno/core", tag = "desktop-v0.1.15-alpha" }
 kubuno-desktop-sync               = { git = "https://github.com/kubuno/core", tag = "desktop-v0.1.15-alpha" }
+kubuno-desktop-raster             = { git = "https://github.com/kubuno/core", tag = "desktop-v0.1.15-alpha" }
 kubuno-desktop-account            = { git = "https://github.com/kubuno/core", tag = "desktop-v0.1.15-alpha" }
 # The canvas contract (Canvas v2) and the portable paint types (gfx: Image, Path, Pen, Brush) Layer's canvas draws with.
 kubuno-drive-desktop-app-controls = { git = "https://github.com/kubuno/core", tag = "desktop-v0.1.15-alpha" }

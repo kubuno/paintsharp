@@ -7,16 +7,21 @@
 //! - `views/` - the window (`apex_window`): the shell's title bar (waffle and account), the start page of the
 //!   account's documents while none is open, then the editor area of the open one;
 //! - `pages/` - the user controls: [`DocumentsPage`] (the framework's `<StartPage>` over the account's documents:
-//!   recent files, browser, New / Open / Rename / Delete) and [`EditorPage`] (the empty editor area, a
-//!   placeholder until the editing surface is ported);
+//!   recent files, browser, New / Open / Rename / Delete) and [`PropertiesPanel`] (the selection's properties);
+//! - `controls/` - the owner-drawn editor controls: [`ApexCanvas`] (the infinite canvas over the engine's editor),
+//!   [`LayerTree`] (the layers panel) and [`ToolColumn`] (the tools);
 //! - `resources/` - the strings (`resources.kbres`, `resources.fr.kbres`) and the application icon.
 
+pub mod controls;
 pub mod pages;
 pub mod platform;
 pub mod views;
 mod windows_ui;
 pub use pages::documents_page::{DocumentsPage, DocumentsPageStatus};
-pub use pages::editor_page::EditorPage;
+pub use controls::apex_canvas::ApexCanvas;
+pub use controls::layer_tree::LayerTree;
+pub use controls::tool_column::ToolColumn;
+pub use pages::properties_panel::PropertiesPanel;
 pub use views::apex_window::{Options, ApexWindow};
 pub use windows_ui::WindowsUi;
 
