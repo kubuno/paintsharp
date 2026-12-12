@@ -19,6 +19,8 @@ path = "src/main.rs"
 [dependencies]
 # The portable app: the launch options, the document library, the platform extension points.
 kubuno-paintsharp-motion-common.workspace = true
+# The Motion engine (common/motion-core): the timeline model, the edit operations, the undo history, the frame renderer.
+kubuno-paintsharp-motion-core.workspace = true
 # The Kubuno desktop programming model (Application::run, #[kubuno_desktop::view], user controls, resources): it
 # re-exports kubuno-desktop-views, kubuno-desktop-controls and kubuno-desktop-ui. Written `= { workspace = true }`,
 # not `.workspace = true`: the views macros read this manifest to find the facade.
@@ -27,6 +29,11 @@ kubuno-desktop = { workspace = true }
 kubuno-desktop-shell-controls.workspace = true
 kubuno-desktop-header-data.workspace    = true
 kubuno-desktop-sync.workspace           = true
+
+# The framework's drawing vocabulary (Color, TextFormat, TextAlign) the custom controls paint with, at the tag every
+# other framework crate resolves to.
+kubuno-drive-desktop-app-controls = { git = "https://github.com/kubuno/core", tag = "desktop-v0.1.15-alpha" }
+serde_json.workspace = true
 
 [build-dependencies]
 embed-manifest = "1.4"

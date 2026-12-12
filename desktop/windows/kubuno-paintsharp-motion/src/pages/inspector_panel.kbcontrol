@@ -1,0 +1,121 @@
+<!--
+  The Inspector panel (the web's `inspector` dock panel, MotionEditorPage.tsx): the selected clip's timing, opacity
+  and fades, speed and volume, transform and - for a title clip - its text; a hint when no clip is selected.
+  InspectorPanel (inspector_panel.rs) shows the selection the window gives it and raises every edit as ONE event,
+  ClipEdited (the property's name and the new value as text), which the window hands to the engine.
+-->
+<UserControl xmlns="https://kubuno.com/views" xmlns:x="https://kubuno.com/views/x" xmlns:d="https://kubuno.com/views/design" x:Class="InspectorPanel" DesignWidth="280" DesignHeight="640">
+  <Label x:Name="hint" Text="{Res inspector_hint}" Role="Caption" ForeColor="TextTertiary" Overflow="Wrap" TextAlign="TopCenter" Visible="{Binding ShowHint}" X="16" Y="20" Width="248" Height="60" Anchor="Top, Left, Right"/>
+  <ScrollArea x:Name="scroll" Visible="{Binding ShowClip}" X="0" Y="0" Width="280" Height="640" Anchor="Top, Bottom, Left, Right">
+    <Stack Direction="TopDown" Gap="10" Padding="12">
+      <Label x:Name="clip_name" Text="{Binding ClipName}" d:Text="intro.mp4" Role="Body" Height="22" TextAlign="MiddleLeft"/>
+      <Label x:Name="clip_track" Text="{Binding ClipTrack}" d:Text="Video track" Role="Caption" ForeColor="TextTertiary" Height="16" TextAlign="MiddleLeft"/>
+
+      <Label Text="{Res insp_timing}" Role="Caption" ForeColor="TextTertiary" Height="18"/>
+      <Stack Direction="LeftToRight" Gap="8" CrossAlign="Center" Height="28">
+        <Label Text="{Res insp_start}" Width="112" Height="28" TextAlign="MiddleLeft"/>
+        <NumericField x:Name="start_field" Minimum="0" Maximum="10000000" Value="{Binding Start}" Width="110" Height="28" OnValueChanged="start_changed"/>
+      </Stack>
+      <Stack Direction="LeftToRight" Gap="8" CrossAlign="Center" Height="28">
+        <Label Text="{Res insp_duration}" Width="112" Height="28" TextAlign="MiddleLeft"/>
+        <NumericField x:Name="duration_field" Minimum="1" Maximum="10000000" Value="{Binding Duration}" Width="110" Height="28" OnValueChanged="duration_changed"/>
+      </Stack>
+      <Stack Direction="LeftToRight" Gap="8" CrossAlign="Center" Height="28">
+        <Label Text="{Res insp_in}" Width="112" Height="28" TextAlign="MiddleLeft"/>
+        <NumericField x:Name="in_field" Minimum="0" Maximum="10000000" Value="{Binding InPoint}" Width="110" Height="28" OnValueChanged="in_changed"/>
+      </Stack>
+      <Stack Direction="LeftToRight" Gap="8" CrossAlign="Center" Height="24">
+        <Label Text="{Res insp_out}" Width="112" Height="24" TextAlign="MiddleLeft"/>
+        <Label x:Name="out_label" Text="{Binding OutText}" d:Text="250" ForeColor="TextSecondary" Height="24" TextAlign="MiddleLeft"/>
+      </Stack>
+      <Stack Direction="LeftToRight" Gap="8" CrossAlign="Center" Height="24">
+        <Label Text="{Res insp_end}" Width="112" Height="24" TextAlign="MiddleLeft"/>
+        <Label x:Name="end_label" Text="{Binding EndText}" d:Text="00:10:00" ForeColor="TextSecondary" Height="24" TextAlign="MiddleLeft"/>
+      </Stack>
+
+      <Label Text="{Res insp_appearance}" Role="Caption" ForeColor="TextTertiary" Height="18"/>
+      <Stack Direction="LeftToRight" Gap="8" CrossAlign="Center" Height="28">
+        <Label Text="{Res insp_opacity}" Width="112" Height="28" TextAlign="MiddleLeft"/>
+        <NumericField x:Name="opacity_field" Minimum="0" Maximum="100" Value="{Binding Opacity}" Width="110" Height="28" OnValueChanged="opacity_changed"/>
+      </Stack>
+      <Stack Direction="LeftToRight" Gap="8" CrossAlign="Center" Height="28">
+        <Label Text="{Res insp_fade_in}" Width="112" Height="28" TextAlign="MiddleLeft"/>
+        <NumericField x:Name="fade_in_field" Minimum="0" Maximum="100000" Value="{Binding FadeIn}" Width="110" Height="28" OnValueChanged="fade_in_changed"/>
+      </Stack>
+      <Stack Direction="LeftToRight" Gap="8" CrossAlign="Center" Height="28">
+        <Label Text="{Res insp_fade_out}" Width="112" Height="28" TextAlign="MiddleLeft"/>
+        <NumericField x:Name="fade_out_field" Minimum="0" Maximum="100000" Value="{Binding FadeOut}" Width="110" Height="28" OnValueChanged="fade_out_changed"/>
+      </Stack>
+
+      <Stack Direction="TopDown" Gap="10" Visible="{Binding ShowMedia}">
+        <Label Text="{Res insp_playback}" Role="Caption" ForeColor="TextTertiary" Height="18"/>
+        <Stack Direction="LeftToRight" Gap="8" CrossAlign="Center" Height="28">
+          <Label Text="{Res insp_speed}" Width="112" Height="28" TextAlign="MiddleLeft"/>
+          <NumericField x:Name="speed_field" Minimum="0.1" Maximum="8" Increment="0.1" DecimalPlaces="2" Value="{Binding Speed}" Width="110" Height="28" OnValueChanged="speed_changed"/>
+        </Stack>
+        <Stack Direction="LeftToRight" Gap="8" CrossAlign="Center" Height="28">
+          <Label Text="{Res insp_volume}" Width="112" Height="28" TextAlign="MiddleLeft"/>
+          <NumericField x:Name="volume_field" Minimum="0" Maximum="100" Increment="5" Value="{Binding Volume}" Width="110" Height="28" OnValueChanged="volume_changed"/>
+        </Stack>
+        <Label Text="{Res insp_transform}" Role="Caption" ForeColor="TextTertiary" Height="18"/>
+        <Stack Direction="LeftToRight" Gap="8" CrossAlign="Center" Height="28">
+          <Label Text="{Res insp_pos_x}" Width="112" Height="28" TextAlign="MiddleLeft"/>
+          <NumericField x:Name="tf_x_field" Minimum="-100000" Maximum="100000" Value="{Binding TfX}" Width="110" Height="28" OnValueChanged="tf_x_changed"/>
+        </Stack>
+        <Stack Direction="LeftToRight" Gap="8" CrossAlign="Center" Height="28">
+          <Label Text="{Res insp_pos_y}" Width="112" Height="28" TextAlign="MiddleLeft"/>
+          <NumericField x:Name="tf_y_field" Minimum="-100000" Maximum="100000" Value="{Binding TfY}" Width="110" Height="28" OnValueChanged="tf_y_changed"/>
+        </Stack>
+        <Stack Direction="LeftToRight" Gap="8" CrossAlign="Center" Height="28">
+          <Label Text="{Res insp_scale}" Width="112" Height="28" TextAlign="MiddleLeft"/>
+          <NumericField x:Name="tf_scale_field" Minimum="5" Maximum="1000" Increment="5" Value="{Binding TfScale}" Width="110" Height="28" OnValueChanged="tf_scale_changed"/>
+        </Stack>
+        <Stack Direction="LeftToRight" Gap="8" CrossAlign="Center" Height="28">
+          <Label Text="{Res insp_rotation}" Width="112" Height="28" TextAlign="MiddleLeft"/>
+          <NumericField x:Name="tf_rotation_field" Minimum="-3600" Maximum="3600" Value="{Binding TfRotation}" Width="110" Height="28" OnValueChanged="tf_rotation_changed"/>
+        </Stack>
+        <Button x:Name="tf_reset_button" Text="{Res insp_tf_reset}" Variant="Secondary" Size="Sm" Height="28" OnClick="tf_reset_click"/>
+      </Stack>
+
+      <Stack Direction="TopDown" Gap="10" Visible="{Binding ShowText}">
+        <Label Text="{Res insp_text}" Role="Caption" ForeColor="TextTertiary" Height="18"/>
+        <TextArea x:Name="text_content_box" Text="{Binding TextContent}" Placeholder="{Res insp_text_placeholder}" Height="64" OnTextChanged="text_content_changed"/>
+        <Stack Direction="LeftToRight" Gap="8" CrossAlign="Center" Height="28">
+          <Label Text="{Res insp_text_size}" Width="112" Height="28" TextAlign="MiddleLeft"/>
+          <NumericField x:Name="text_size_field" Minimum="4" Maximum="400" Value="{Binding TextSize}" Width="110" Height="28" OnValueChanged="text_size_changed"/>
+        </Stack>
+        <Stack Direction="LeftToRight" Gap="8" CrossAlign="Center" Height="28">
+          <Label Text="{Res insp_text_color}" Width="112" Height="28" TextAlign="MiddleLeft"/>
+          <ColorField x:Name="text_color_field" Color="{Binding TextColor}" Width="40" Height="28" OnValueChanged="text_color_changed"/>
+        </Stack>
+        <Stack Direction="LeftToRight" Gap="8" CrossAlign="Center" Height="28">
+          <Label Text="{Res insp_text_align}" Width="112" Height="28" TextAlign="MiddleLeft"/>
+          <Dropdown x:Name="text_align_box" SelectedValue="{Binding TextAlign}" Width="110" Height="28" OnSelectedValueChanged="text_align_changed">
+            <Option Value="left"/>
+            <Option Value="center"/>
+            <Option Value="right"/>
+          </Dropdown>
+        </Stack>
+        <Stack Direction="LeftToRight" Gap="16" CrossAlign="Center" Height="24">
+          <CheckBox x:Name="bold_box" Text="{Res insp_bold}" Checked="{Binding TextBold}" Width="90" Height="24" OnCheckedChanged="bold_changed"/>
+          <CheckBox x:Name="italic_box" Text="{Res insp_italic}" Checked="{Binding TextItalic}" Width="90" Height="24" OnCheckedChanged="italic_changed"/>
+        </Stack>
+        <Stack Direction="LeftToRight" Gap="8" CrossAlign="Center" Height="28">
+          <Label Text="{Res insp_outline}" Width="112" Height="28" TextAlign="MiddleLeft"/>
+          <NumericField x:Name="stroke_field" Minimum="0" Maximum="40" Value="{Binding TextStroke}" Width="62" Height="28" OnValueChanged="stroke_changed"/>
+          <ColorField x:Name="stroke_color_field" Color="{Binding TextStrokeColor}" Width="40" Height="28" OnValueChanged="stroke_color_changed"/>
+        </Stack>
+        <Stack Direction="LeftToRight" Gap="8" CrossAlign="Center" Height="28">
+          <Label Text="{Res insp_pos_x}" Width="112" Height="28" TextAlign="MiddleLeft"/>
+          <NumericField x:Name="text_x_field" Minimum="-100000" Maximum="100000" Value="{Binding TextX}" Width="110" Height="28" OnValueChanged="text_x_changed"/>
+        </Stack>
+        <Stack Direction="LeftToRight" Gap="8" CrossAlign="Center" Height="28">
+          <Label Text="{Res insp_pos_y}" Width="112" Height="28" TextAlign="MiddleLeft"/>
+          <NumericField x:Name="text_y_field" Minimum="-100000" Maximum="100000" Value="{Binding TextY}" Width="110" Height="28" OnValueChanged="text_y_changed"/>
+        </Stack>
+      </Stack>
+
+      <Button x:Name="delete_button" Text="{Res insp_delete}" Icon="Trash2" Variant="Danger" Size="Sm" Height="30" OnClick="delete_click"/>
+    </Stack>
+  </ScrollArea>
+</UserControl>

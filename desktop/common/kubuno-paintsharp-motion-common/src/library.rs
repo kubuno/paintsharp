@@ -2,7 +2,7 @@
 //! session ([`kubuno_paintsharp_desktop_shared`]).
 
 use kubuno_paintsharp_desktop_shared::docs::MotionProjects;
-use kubuno_paintsharp_desktop_shared::{ApiResult, DocKind, Kind};
+use kubuno_paintsharp_desktop_shared::{ApiResult, Kind};
 
 pub use kubuno_paintsharp_desktop_shared::{Created, DocRow, Error, Session};
 
@@ -11,15 +11,6 @@ pub type Library = kubuno_paintsharp_desktop_shared::Library<MotionProjects>;
 
 /// The kind of document this editor opens.
 pub const KIND: Kind = Kind::Motion;
-
-/// What the editor needs to put a document on screen.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct Opened {
-    pub id: String,
-    pub title: String,
-    /// A one-line description of the content (size, counts…), until the editing surface exists.
-    pub description: String,
-}
 
 /// The library of `session`.
 pub fn library(session: &Session) -> Library {
@@ -31,16 +22,10 @@ pub fn session() -> ApiResult<Session> {
     Session::for_current_account()
 }
 
-/// Reads document `id` from the server and describes it.
-pub fn open(session: &Session, id: &str) -> ApiResult<Opened> {
-    let doc = library(session).get(id)?;
-    Ok(Opened { id: id.to_string(), title: MotionProjects::title_of(&doc), description: MotionProjects::describe(&doc) })
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
-    use kubuno_paintsharp_desktop_shared::{Response, Wire};
+    use kubuno_paintsharp_desktop_shared::{DocKind, Response, Wire};
     use serde_json::{json, Value};
     use std::sync::Arc;
 
@@ -75,11 +60,5 @@ mod tests {
             }
         });
         assert_eq!(library(&s).rows(), Ok(Vec::new()));
-    }
-
-    #[test]
-    fn a_missing_document_does_not_open() {
-        let s = session_answering(|_, _| Response::json(404, &json!({ "error": "NOT_FOUND", "message": "x" })));
-        assert_eq!(open(&s, "nope"), Err(Error::NotFound));
     }
 }

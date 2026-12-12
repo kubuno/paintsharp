@@ -1,4 +1,7 @@
-//! The Windows integration: the override of desktop/common's launch rules.
+//! The Windows integration: the override of desktop/common's launch rules, and the canvas surface the program
+//! monitor draws on.
+
+pub mod canvas_surface;
 
 use kubuno_paintsharp_motion_common::platform::{LaunchRules, Platform};
 

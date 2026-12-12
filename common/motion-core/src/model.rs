@@ -58,6 +58,9 @@ pub struct TimelineData {
     pub tracks: Vec<Value>,
     #[serde(default)]
     pub markers: Vec<Value>,
+    /// Any other field of the timeline object, kept so a save sends back what the server stored.
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, Value>,
 }
 
 impl TimelineData {

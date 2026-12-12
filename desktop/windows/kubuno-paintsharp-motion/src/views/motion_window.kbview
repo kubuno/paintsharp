@@ -1,13 +1,13 @@
 <!--
-  Kubuno Motion's window, laid out like the web module's start page (ModuleHome): the tall 64-DIP title bar of
-  the Paintsharp editors with the waffle and the account menus, then the body. The body shows the account's
-  documents (DocumentsPage: the framework's StartPage, recent files and browser, with New) until one is opened,
-  then the editor area (EditorPage: an empty placeholder until the editing surface is ported). A right click on a
-  document opens Open / Rename / Move to trash.
+  Kubuno Motion's window, laid out like the web video editor (MotionEditorPage.tsx): the tall 64-DIP title bar of
+  the Paintsharp editors with the waffle and the account menus, then either the account's documents (DocumentsPage:
+  the framework's StartPage) or the editor - the ribbon (File, Home, View), the dock with the media bin on the left
+  and the inspector on the right, the program monitor with its transport buttons above the timeline, and the status
+  bar with the timecode and the zoom of the timeline.
 -->
-<Panel xmlns="https://kubuno.com/views" xmlns:x="https://kubuno.com/views/x" DesignWidth="1280" DesignHeight="760" Title="{Binding WindowTitle}" Icon="{Res app_icon}" ShowIcon="false"
+<Panel xmlns="https://kubuno.com/views" xmlns:x="https://kubuno.com/views/x" DesignWidth="1440" DesignHeight="900" Title="{Binding WindowTitle}" Icon="{Res app_icon}" ShowIcon="false"
        TitleBarStyle="Tall" ShowWaffle="true" ShowAccount="true"
-       OnLoad="motion_window_load">
+       OnLoad="motion_window_load" OnFormClosing="motion_window_closing">
   <!-- A document's right-click menu (the start page's `menu` command). -->
   <Command x:Name="cmd_start_open" Label="{Res start_open}" SmallIcon="FolderOpen" OnExecute="start_open_execute"/>
   <Command x:Name="cmd_start_rename" Label="{Res start_rename}" SmallIcon="Pencil" OnExecute="start_rename_execute"/>
@@ -19,6 +19,131 @@
     <MenuItem Command="cmd_start_delete"/>
   </ContextMenu>
 
+  <!-- The playhead runs on this timer while playing. -->
+  <Timer x:Name="play_timer" Interval="33" Enabled="{Binding Playing}" OnTick="play_tick"/>
+
+  <!-- File. -->
+  <Command x:Name="cmd_save" Label="{Res cmd_save}" SmallIcon="Save" Shortcut="Ctrl+S" Enabled="{Binding CanSave}" OnExecute="save_execute"/>
+  <Command x:Name="cmd_save_as" Label="{Res cmd_save_as}" SmallIcon="Download" Shortcut="Ctrl+Shift+S" OnExecute="save_as_execute"/>
+  <!-- Editing. -->
+  <Command x:Name="cmd_undo" Label="{Res cmd_undo}" SmallIcon="Undo2" Shortcut="Ctrl+Z" Enabled="{Binding CanUndo}" OnExecute="undo_execute"/>
+  <Command x:Name="cmd_redo" Label="{Res cmd_redo}" SmallIcon="Redo2" Shortcut="Ctrl+Y" Enabled="{Binding CanRedo}" OnExecute="redo_execute"/>
+  <Command x:Name="cmd_redo_alt" Label="{Res cmd_redo}" Shortcut="Ctrl+Shift+Z" Enabled="{Binding CanRedo}" OnExecute="redo_execute"/>
+  <Command x:Name="cmd_split" Label="{Res cmd_split}" SmallIcon="Scissors" Enabled="{Binding HasSelection}" OnExecute="split_execute"/>
+  <Command x:Name="cmd_delete" Label="{Res cmd_delete}" SmallIcon="Trash2" Enabled="{Binding HasSelection}" OnExecute="delete_execute"/>
+  <Command x:Name="cmd_ripple" Label="{Res cmd_ripple}" SmallIcon="Merge" Enabled="{Binding HasSelection}" OnExecute="ripple_execute"/>
+  <Command x:Name="cmd_duplicate" Label="{Res cmd_duplicate}" SmallIcon="Copy" Shortcut="Ctrl+D" Enabled="{Binding HasSelection}" OnExecute="duplicate_execute"/>
+  <Command x:Name="cmd_crossfade" Label="{Res cmd_crossfade}" SmallIcon="Blend" Enabled="{Binding HasSelection}" OnExecute="crossfade_execute"/>
+  <!-- Add. -->
+  <Command x:Name="cmd_add_text" Label="{Res cmd_add_text}" SmallIcon="Type" OnExecute="add_text_execute"/>
+  <Command x:Name="cmd_add_video_track" Label="{Res cmd_add_video_track}" SmallIcon="Video" OnExecute="add_video_track_execute"/>
+  <Command x:Name="cmd_add_audio_track" Label="{Res cmd_add_audio_track}" SmallIcon="AudioLines" OnExecute="add_audio_track_execute"/>
+  <Command x:Name="cmd_add_media" Label="{Res cmd_add_media}" SmallIcon="Plus" Enabled="{Binding HasMediaSelection}" OnExecute="add_media_execute"/>
+  <!-- Playback. -->
+  <Command x:Name="cmd_play" Label="{Res cmd_play}" SmallIcon="Play" IsCheckable="true" Checked="{Binding Playing}" OnExecute="play_execute"/>
+  <Command x:Name="cmd_to_start" Label="{Res cmd_to_start}" SmallIcon="SkipBack" OnExecute="go_start_execute"/>
+  <Command x:Name="cmd_to_end" Label="{Res cmd_to_end}" SmallIcon="SkipForward" OnExecute="go_end_execute"/>
+  <Command x:Name="cmd_step_back" Label="{Res cmd_step_back}" SmallIcon="StepBack" OnExecute="step_back_execute"/>
+  <Command x:Name="cmd_step_fwd" Label="{Res cmd_step_fwd}" SmallIcon="StepForward" OnExecute="step_fwd_execute"/>
+  <!-- View. -->
+  <Command x:Name="cmd_zin" Label="{Res cmd_zin}" SmallIcon="ZoomIn" OnExecute="zin_execute"/>
+  <Command x:Name="cmd_zout" Label="{Res cmd_zout}" SmallIcon="ZoomOut" OnExecute="zout_execute"/>
+  <Command x:Name="cmd_zfit" Label="{Res cmd_zfit}" SmallIcon="Maximize2" OnExecute="zfit_execute"/>
+  <Command x:Name="cmd_snap" Label="{Res cmd_snap}" SmallIcon="Magnet" IsCheckable="true" Checked="{Binding Snapping}" OnExecute="snap_execute"/>
+
   <DocumentsPage x:Name="documents" Dock="Fill" Visible="{Binding ShowDocuments}" OnCommandRequested="documents_command"/>
-  <EditorPage x:Name="editor" Dock="Fill" Visible="{Binding ShowEditor}" OnBackRequested="editor_back"/>
+
+  <Ribbon x:Name="ribbon" Dock="Top" Tone="Documents" Visible="{Binding ShowEditor}" SelectedTab="tab_home">
+    <RibbonQuickAccessToolbar>
+      <RibbonButton x:Name="qat_save" Command="cmd_save"/>
+      <RibbonButton x:Name="qat_undo" Command="cmd_undo"/>
+      <RibbonButton x:Name="qat_redo" Command="cmd_redo"/>
+    </RibbonQuickAccessToolbar>
+    <RibbonBackstage x:Name="backstage" Header="{Res tab_file}" KeyTip="F">
+      <BackstageTab x:Name="bs_info" Header="{Res bs_info}" Icon="Info">
+        <BackstageInfo x:Name="backstage_info" DocumentTitle="{Binding DocTitle}" Source="{Binding SourceText}" Format="{Binding FormatText}" Length="{Binding LengthText}" Tracks="{Binding TracksText}" Clips="{Binding ClipsText}" Media="{Binding MediaText}"/>
+      </BackstageTab>
+      <BackstageButton x:Name="bs_save" Label="{Res cmd_save}" SmallIcon="Save" OnClick="save_execute"/>
+      <BackstageButton x:Name="bs_save_as" Label="{Res cmd_save_as}" SmallIcon="Download" OnClick="save_as_execute"/>
+      <BackstageSeparator/>
+      <BackstageButton x:Name="bs_close" Label="{Res bs_close}" SmallIcon="X" OnClick="bs_close_click"/>
+    </RibbonBackstage>
+    <RibbonTab x:Name="tab_home" Header="{Res tab_home}" KeyTip="H">
+      <RibbonGroup x:Name="grp_edit" Header="{Res grp_edit}">
+        <RibbonButton Command="cmd_undo"/>
+        <RibbonButton Command="cmd_redo"/>
+      </RibbonGroup>
+      <RibbonGroup x:Name="grp_clip" Header="{Res grp_clip}">
+        <RibbonButton Command="cmd_split" Size="Large"/>
+        <RibbonButton Command="cmd_delete"/>
+        <RibbonButton Command="cmd_ripple"/>
+        <RibbonButton Command="cmd_duplicate"/>
+        <RibbonButton Command="cmd_crossfade"/>
+      </RibbonGroup>
+      <RibbonGroup x:Name="grp_add" Header="{Res grp_add}">
+        <RibbonButton Command="cmd_add_media" Size="Large"/>
+        <RibbonButton Command="cmd_add_text"/>
+        <RibbonButton Command="cmd_add_video_track"/>
+        <RibbonButton Command="cmd_add_audio_track"/>
+      </RibbonGroup>
+      <RibbonGroup x:Name="grp_playback" Header="{Res grp_playback}">
+        <RibbonToggleButton Command="cmd_play" Size="Large"/>
+        <RibbonButton Command="cmd_to_start"/>
+        <RibbonButton Command="cmd_step_back"/>
+        <RibbonButton Command="cmd_step_fwd"/>
+        <RibbonButton Command="cmd_to_end"/>
+      </RibbonGroup>
+    </RibbonTab>
+    <RibbonTab x:Name="tab_view" Header="{Res tab_view}" KeyTip="W">
+      <RibbonGroup x:Name="grp_zoom" Header="{Res grp_zoom}">
+        <RibbonButton Command="cmd_zin" Size="Large"/>
+        <RibbonButton Command="cmd_zout"/>
+        <RibbonButton Command="cmd_zfit"/>
+      </RibbonGroup>
+      <RibbonGroup x:Name="grp_timeline" Header="{Res grp_timeline}">
+        <RibbonToggleButton Command="cmd_snap" Size="Large"/>
+      </RibbonGroup>
+    </RibbonTab>
+  </Ribbon>
+
+  <!-- The status bar: timecode, format and selection; the zoom of the timeline on the right. -->
+  <Panel x:Name="status_band" Dock="Bottom" Height="28" BackColor="Surface1" Visible="{Binding ShowEditor}">
+    <Panel x:Name="status_rule" Dock="Top" Height="1" BackColor="Border"/>
+    <ZoomControl x:Name="status_zoom" AccessibleName="{Res acc_zoom}" Dock="Right" Width="230" Value="{Binding ZoomPercent}" OnValueChanged="status_zoom_changed" ZoomOutText="{Res zoom_out}" ZoomInText="{Res zoom_in}" ZoomResetText="{Res zoom_reset}" ZoomLabelText="{Res zoom_label}"/>
+    <StatusBar x:Name="status_bar" Dock="Fill">
+      <StatusLabel x:Name="status_time" Text="{Binding TimeStatus}"/>
+      <StatusLabel x:Name="status_format" Text="{Binding FormatText}"/>
+      <StatusLabel x:Name="status_sel" Text="{Binding SelectionStatus}"/>
+      <StatusLabel x:Name="status_spring" Spring="true"/>
+    </StatusBar>
+  </Panel>
+
+  <DockArea x:Name="dock" Dock="Fill" Visible="{Binding ShowEditor}" StorageKey="kubuno:paintsharp:motionPanels" ViewportColor="#0e1014">
+    <DockPanel Title="{Res panel_media}" Side="Left" Group="media">
+      <MediaList x:Name="media_list" AccessibleName="{Res acc_media}" OnMediaSelected="media_selected" OnMediaActivated="media_activated"/>
+    </DockPanel>
+    <DockPanel Title="{Res panel_inspector}" Side="Right" Group="inspector">
+      <InspectorPanel x:Name="inspector" AccessibleName="{Res acc_inspector}" OnClipEdited="inspector_edited"/>
+    </DockPanel>
+    <Panel x:Name="center">
+      <Splitter x:Name="split" Dock="Fill" Orientation="Horizontal" Distance="360">
+        <Panel x:Name="monitor_pane" BackColor="#07080a">
+          <Panel x:Name="transport" Dock="Bottom" Height="44" BackColor="#14171d">
+            <Stack Direction="LeftToRight" Gap="6" CrossAlign="Center" Padding="8" Dock="Fill">
+              <IconButton x:Name="tr_start" Icon="SkipBack" Diameter="32" IconSize="18" ToolTip="{Res cmd_to_start}" OnClick="go_start_execute"/>
+              <IconButton x:Name="tr_back" Icon="StepBack" Diameter="32" IconSize="18" ToolTip="{Res cmd_step_back}" OnClick="step_back_execute"/>
+              <IconButton x:Name="tr_play" Icon="{Binding PlayIcon}" Diameter="36" IconSize="20" ToolTip="{Res cmd_play}" OnClick="play_execute"/>
+              <IconButton x:Name="tr_fwd" Icon="StepForward" Diameter="32" IconSize="18" ToolTip="{Res cmd_step_fwd}" OnClick="step_fwd_execute"/>
+              <IconButton x:Name="tr_end" Icon="SkipForward" Diameter="32" IconSize="18" ToolTip="{Res cmd_to_end}" OnClick="go_end_execute"/>
+              <Label x:Name="tr_time" Text="{Binding TimeStatus}" ForeColor="#9ca3af" Width="220" Height="32" TextAlign="MiddleLeft"/>
+            </Stack>
+          </Panel>
+          <MonitorCanvas x:Name="monitor" AccessibleName="{Res acc_monitor}" Dock="Fill"/>
+        </Panel>
+        <Panel x:Name="timeline_pane" BackColor="#0e1014">
+          <TimelineCanvas x:Name="timeline" AccessibleName="{Res acc_timeline}" Dock="Fill" OnTimelineChanged="timeline_changed" OnKeyCommand="timeline_key"/>
+        </Panel>
+      </Splitter>
+    </Panel>
+  </DockArea>
 </Panel>
