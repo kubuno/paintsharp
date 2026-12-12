@@ -1,0 +1,16 @@
+<!--
+  The editor area of an open Apex document: a bar with Back to the list and the document's title, a line
+  describing what the server returned (size, counts), and an empty area where the editing surface will be
+  ported (phase 2).
+-->
+<UserControl xmlns="https://kubuno.com/views" xmlns:x="https://kubuno.com/views/x" xmlns:d="https://kubuno.com/views/design" x:Class="EditorPage" DesignWidth="1100" DesignHeight="640">
+  <Panel x:Name="bar" Dock="Top" Height="56" BackColor="Surface1">
+    <Button x:Name="back_button" Text="{Res editor_back}" Icon="ArrowLeft" Variant="Secondary" X="16" Y="10" Width="190" Height="36" AccessibleName="{Res editor_back}" OnClick="back_click"/>
+    <Label x:Name="title_label" Text="{Binding DocumentTitle}" d:Text="Untitled" Role="Title" TextAlign="MiddleLeft" X="222" Y="10" Width="840" Height="36" Anchor="Top, Left, Right"/>
+  </Panel>
+  <Panel x:Name="rule" Dock="Top" Height="1" BackColor="Border"/>
+  <Label x:Name="details_label" Text="{Binding Details}" d:Text="1920 x 1080 px" ForeColor="TextSecondary" TextAlign="MiddleLeft" Dock="Top" Height="36"/>
+  <Panel x:Name="area" Dock="Fill">
+    <Label x:Name="placeholder_label" Text="{Res editor_placeholder}" ForeColor="TextTertiary" TextAlign="MiddleCenter" Overflow="Wrap" Dock="Fill"/>
+  </Panel>
+</UserControl>

@@ -1,0 +1,25 @@
+[package]
+name        = "kubuno-paintsharp-layer"
+description = "Kubuno Layer for Windows (kubuno-paintsharp-layer.exe): the entry point that registers the Windows platform and runs the window of desktop/common/kubuno-paintsharp-layer-ui, with its splash screen, manifest and icon"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+# The window (views, pages, resources) lives in desktop/common/kubuno-paintsharp-layer-ui, shared with the Linux and macOS entry
+# points. This binary is the short `Program.cs` (`main.rs`): it registers the Windows platform and runs the app of
+# desktop/common.
+[[bin]]
+name = "kubuno-paintsharp-layer"
+path = "src/main.rs"
+
+[dependencies]
+# The portable app: the launch options, the document library, the platform extension points.
+kubuno-paintsharp-layer-common.workspace = true
+# The Layer window (views, pages, resources).
+kubuno-paintsharp-layer-ui.workspace = true
+# The launch rule: a Debug build under a debugger shows the offline sample header unless `--live` is given.
+kubuno-desktop-header-data.workspace = true
+
+[build-dependencies]
+embed-manifest = "1.4"
+winresource    = "0.1"

@@ -1,0 +1,12 @@
+<Project>
+
+  <!-- Applies to every .rsproj below this folder (MSBuild imports Directory.Build.props automatically).
+       The Linux and macOS entry points of this workspace declare the same binary name as the Windows one, so a
+       workspace-wide cargo build on Windows (CargoBuildScope=Workspace builds the whole workspace) would make them
+       collide on the same output file. They are only meant for their own OS: leave them out of the build there.
+       Every project of the workspace must pass the same value, or MSBuild would run one cargo build per value. -->
+  <PropertyGroup Condition="'$(OS)' == 'Windows_NT'">
+    <CargoWorkspaceBuildArgs>--exclude=*-[lm][ia][nc][uo][xs]</CargoWorkspaceBuildArgs>
+  </PropertyGroup>
+
+</Project>

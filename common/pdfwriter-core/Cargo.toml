@@ -1,0 +1,15 @@
+[package]
+name        = "kubuno-paintsharp-pdfwriter-core"
+description = "Kubuno Paintsharp's PdfWriter engine, shared by its clients: the serde document model of PDF documents (.kbpdf): the document, its pages and the per-page annotations / form data, exactly as the server stores and returns it. No UI, no Windows API: used by the desktop apps of every OS and, later, the web (WASM)."
+version     = "0.1.0"
+edition     = "2021"
+license     = "AGPL-3.0-or-later"
+repository  = "https://github.com/kubuno/paintsharp"
+
+# Platform-neutral on purpose: it must keep building for `wasm32-unknown-unknown`, Linux and macOS. Never add a
+# UI, Windows or C dependency here.
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+# `float_roundtrip` parses every number to the exact double its text names, so a value written back is
+# byte-identical to what the server stored.
+serde_json = { version = "1", features = ["float_roundtrip"] }

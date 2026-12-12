@@ -1,0 +1,16 @@
+[package]
+name        = "kubuno-paintsharp-layer-macos"
+description = "Kubuno Layer for macOS: the entry point running the app of desktop/common with its real window (kubuno-paintsharp-layer-ui, on the framework platform host), or the text UI with --text"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[[bin]]
+name = "kubuno-paintsharp-layer"
+path = "src/main.rs"
+
+[dependencies]
+# The portable app: the launch options, the document library, the platform extension points.
+kubuno-paintsharp-layer-common.workspace = true
+# The Layer window (views, pages, resources), the same code as on Windows.
+kubuno-paintsharp-layer-ui.workspace = true

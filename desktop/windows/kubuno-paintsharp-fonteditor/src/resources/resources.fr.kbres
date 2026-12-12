@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Resources Version="1">
+  <String Name="app_title">Kubuno FontEditor</String>
+  <String Name="start_new">Nouveau projet de police</String>
+  <String Name="start_recent">Récents</String>
+  <String Name="start_browse">Parcourir</String>
+  <String Name="start_browse_title">Projets de polices</String>
+  <String Name="start_default_title">Police sans titre</String>
+  <String Name="start_recent_empty">Utilisez l'onglet Parcourir pour accéder à vos documents.</String>
+  <String Name="start_signed_out">Connectez-vous dans Kubuno Desktop pour voir vos projets de polices.</String>
+  <String Name="start_empty_title">Aucun projet de police</String>
+  <String Name="start_empty_create">Créer votre premier projet de police</String>
+  <String Name="start_open">Ouvrir dans FontEditor</String>
+  <String Name="start_rename">Renommer</String>
+  <String Name="start_delete">Mettre à la corbeille</String>
+  <String Name="untitled">Sans titre</String>
+  <String Name="months_short">janv.,févr.,mars,avr.,mai,juin,juil.,août,sept.,oct.,nov.,déc.</String>
+  <String Name="date_short">{day} {month}</String>
+  <String Name="cancel">Annuler</String>
+  <String Name="new_title">Nouveau projet de police</String>
+  <String Name="new_message">Nom du nouveau document :</String>
+  <String Name="default_title">Police sans titre</String>
+  <String Name="rename_title">Renommer</String>
+  <String Name="rename_message">Nouveau nom :</String>
+  <String Name="trash_title">Mettre ce projet à la corbeille ?</String>
+  <String Name="trash_text">Le projet de police sera déplacé dans la corbeille.</String>
+  <String Name="status_loading">Chargement...</String>
+  <String Name="status_count">{n} document(s)</String>
+  <String Name="status_failed">Erreur : {error}</String>
+  <String Name="editor_back">Retour à la liste</String>
+  <String Name="editor_placeholder">La surface d'édition de FontEditor sera portée ici dans une prochaine version. Pour l'instant, cette fenêtre ouvre, liste, crée, renomme et met à la corbeille vos documents.</String>
+</Resources>

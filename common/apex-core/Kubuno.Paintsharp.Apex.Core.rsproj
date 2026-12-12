@@ -1,0 +1,9 @@
+<Project Sdk="Kubuno.Rust.Sdk/1.1.2">
+
+  <!-- The Apex engine every Paintsharp client shares. This file is yours: it is never overwritten by a later
+       run of the generator - edit it freely. -->
+  <PropertyGroup>
+    <CargoPackage>kubuno-paintsharp-apex-core</CargoPackage>
+  </PropertyGroup>
+
+</Project>

@@ -2,6 +2,15 @@
   <Configurations>
     <Platform Name="x64" />
   </Configurations>
+  <Folder Name="/Common/">
+    <Project Path="common/layer-core/Kubuno.Paintsharp.Layer.Core.rsproj" Type="6c7c4cb5-6e36-4c6f-9c6f-9c6e9b4d4c13" />
+    <Project Path="common/apex-core/Kubuno.Paintsharp.Apex.Core.rsproj" Type="6c7c4cb5-6e36-4c6f-9c6f-9c6e9b4d4c13" />
+    <Project Path="common/vertex-core/Kubuno.Paintsharp.Vertex.Core.rsproj" Type="6c7c4cb5-6e36-4c6f-9c6f-9c6e9b4d4c13" />
+    <Project Path="common/keyframe-core/Kubuno.Paintsharp.Keyframe.Core.rsproj" Type="6c7c4cb5-6e36-4c6f-9c6f-9c6e9b4d4c13" />
+    <Project Path="common/motion-core/Kubuno.Paintsharp.Motion.Core.rsproj" Type="6c7c4cb5-6e36-4c6f-9c6f-9c6e9b4d4c13" />
+    <Project Path="common/pdfwriter-core/Kubuno.Paintsharp.PdfWriter.Core.rsproj" Type="6c7c4cb5-6e36-4c6f-9c6f-9c6e9b4d4c13" />
+    <Project Path="common/fonteditor-core/Kubuno.Paintsharp.FontEditor.Core.rsproj" Type="6c7c4cb5-6e36-4c6f-9c6f-9c6e9b4d4c13" />
+  </Folder>
   <Folder Name="/Server/">
     <Project Path="server/Kubuno.Paintsharp.Server.rsproj" Type="6c7c4cb5-6e36-4c6f-9c6f-9c6e9b4d4c13">
       <BuildDependency Project="web/Kubuno.Paintsharp.Web.esproj" />
@@ -12,6 +21,33 @@
       <Platform Project="AnyCPU" />
       <Build />
     </Project>
+  </Folder>
+  <Folder Name="/Desktop/" />
+  <Folder Name="/Desktop/Common/">
+    <Project Path="desktop/common/kubuno-paintsharp-desktop-shared/Kubuno.Paintsharp.Desktop.Shared.rsproj" Type="6c7c4cb5-6e36-4c6f-9c6f-9c6e9b4d4c13" />
+    <Project Path="desktop/common/kubuno-paintsharp-layer-common/Kubuno.Paintsharp.Layer.Common.rsproj" Type="6c7c4cb5-6e36-4c6f-9c6f-9c6e9b4d4c13" />
+    <Project Path="desktop/common/kubuno-paintsharp-apex-common/Kubuno.Paintsharp.Apex.Common.rsproj" Type="6c7c4cb5-6e36-4c6f-9c6f-9c6e9b4d4c13" />
+    <Project Path="desktop/common/kubuno-paintsharp-vertex-common/Kubuno.Paintsharp.Vertex.Common.rsproj" Type="6c7c4cb5-6e36-4c6f-9c6f-9c6e9b4d4c13" />
+    <Project Path="desktop/common/kubuno-paintsharp-keyframe-common/Kubuno.Paintsharp.Keyframe.Common.rsproj" Type="6c7c4cb5-6e36-4c6f-9c6f-9c6e9b4d4c13" />
+    <Project Path="desktop/common/kubuno-paintsharp-motion-common/Kubuno.Paintsharp.Motion.Common.rsproj" Type="6c7c4cb5-6e36-4c6f-9c6f-9c6e9b4d4c13" />
+    <Project Path="desktop/common/kubuno-paintsharp-pdfwriter-common/Kubuno.Paintsharp.PdfWriter.Common.rsproj" Type="6c7c4cb5-6e36-4c6f-9c6f-9c6e9b4d4c13" />
+    <Project Path="desktop/common/kubuno-paintsharp-fonteditor-common/Kubuno.Paintsharp.FontEditor.Common.rsproj" Type="6c7c4cb5-6e36-4c6f-9c6f-9c6e9b4d4c13" />
+    <Project Path="desktop/common/kubuno-paintsharp-layer-ui/Kubuno.Paintsharp.Layer.Ui.rsproj" Type="6c7c4cb5-6e36-4c6f-9c6f-9c6e9b4d4c13" />
+  </Folder>
+  <Folder Name="/Desktop/Windows/">
+    <Project Path="desktop/windows/kubuno-paintsharp-layer/Kubuno.Paintsharp.Layer.rsproj" Type="6c7c4cb5-6e36-4c6f-9c6f-9c6e9b4d4c13" />
+    <Project Path="desktop/windows/kubuno-paintsharp-apex/Kubuno.Paintsharp.Apex.rsproj" Type="6c7c4cb5-6e36-4c6f-9c6f-9c6e9b4d4c13" />
+    <Project Path="desktop/windows/kubuno-paintsharp-vertex/Kubuno.Paintsharp.Vertex.rsproj" Type="6c7c4cb5-6e36-4c6f-9c6f-9c6e9b4d4c13" />
+    <Project Path="desktop/windows/kubuno-paintsharp-keyframe/Kubuno.Paintsharp.Keyframe.rsproj" Type="6c7c4cb5-6e36-4c6f-9c6f-9c6e9b4d4c13" />
+    <Project Path="desktop/windows/kubuno-paintsharp-motion/Kubuno.Paintsharp.Motion.rsproj" Type="6c7c4cb5-6e36-4c6f-9c6f-9c6e9b4d4c13" />
+    <Project Path="desktop/windows/kubuno-paintsharp-pdfwriter/Kubuno.Paintsharp.PdfWriter.rsproj" Type="6c7c4cb5-6e36-4c6f-9c6f-9c6e9b4d4c13" />
+    <Project Path="desktop/windows/kubuno-paintsharp-fonteditor/Kubuno.Paintsharp.FontEditor.rsproj" Type="6c7c4cb5-6e36-4c6f-9c6f-9c6e9b4d4c13" />
+  </Folder>
+  <Folder Name="/Desktop/Linux/">
+    <Project Path="desktop/linux/kubuno-paintsharp-layer-linux/Kubuno.Paintsharp.Layer.Linux.rsproj" Type="6c7c4cb5-6e36-4c6f-9c6f-9c6e9b4d4c13" />
+  </Folder>
+  <Folder Name="/Desktop/macOS/">
+    <Project Path="desktop/macos/kubuno-paintsharp-layer-macos/Kubuno.Paintsharp.Layer.Macos.rsproj" Type="6c7c4cb5-6e36-4c6f-9c6f-9c6e9b4d4c13" />
   </Folder>
   <Folder Name="/Mobile/">
     <File Path="mobile/README.md" />

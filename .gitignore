@@ -58,3 +58,9 @@ AGENTS.md
 
 # Visual Studio per-machine state
 .vs/
+
+# Visual Studio tooling - per-machine artefacts (the .slnx and project files ARE versioned)
+obj/
+.vs/
+*.user
+*.suo

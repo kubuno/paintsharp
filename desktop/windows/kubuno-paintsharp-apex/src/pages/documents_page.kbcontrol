@@ -1,0 +1,11 @@
+<!--
+  The start page of the account's vector projects: the framework's StartPage (the web's ModuleHome) - the recent
+  documents on the left, the browser with the New button on the right, a right click on a document asks for its
+  menu - over the rows DocumentsPage binds, and a status line under it (loading, count, errors, signed out).
+  DocumentsPage re-raises the page's StartCommand (`open`, `menu`, `new`) as CommandRequested; the window turns
+  it into server calls.
+-->
+<UserControl xmlns="https://kubuno.com/views" xmlns:x="https://kubuno.com/views/x" xmlns:d="https://kubuno.com/views/design" x:Class="DocumentsPage" DesignWidth="1100" DesignHeight="640">
+  <Label x:Name="status_label" Text="{Binding Status}" d:Text="3 documents" ForeColor="TextSecondary" TextAlign="MiddleLeft" Dock="Bottom" Height="28"/>
+  <StartPage x:Name="start_page" Dock="Fill" Recents="{Binding Recents}" Items="{Binding Items}" ItemIcon="PenTool" NewText="{Res start_new}" RecentText="{Res start_recent}" RecentEmptyText="{Res start_recent_empty}" BrowseText="{Res start_browse}" BrowseTitle="{Res start_browse_title}" EmptyTitle="{Res start_empty_title}" EmptyCreate="{Res start_empty_create}" SignedOutText="{Res start_signed_out}" UntitledText="{Res untitled}" MonthsShort="{Res months_short}" DateShort="{Res date_short}" AccessibleName="{Res start_browse_title}" OnStartCommand="start_command"/>
+</UserControl>

@@ -1,0 +1,21 @@
+[package]
+name        = "kubuno-paintsharp-layer-common"
+description = "Kubuno Layer, the portable app: the launch options, the document library of the account (list, create, rename, trash, open through the server session of kubuno-paintsharp-desktop-shared) and the platform extension points every OS entry point registers"
+version.workspace    = true
+edition.workspace    = true
+license.workspace    = true
+repository.workspace = true
+
+# Portable on purpose: no `windows` crate, no UI framework. The native user interfaces live in the OS folders
+# (desktop/windows) and, for Layer, in desktop/common/kubuno-paintsharp-layer-ui.
+[dependencies]
+# The server session shared by every Paintsharp desktop app: the routes of the seven document kinds, typed.
+kubuno-paintsharp-desktop-shared.workspace = true
+# The Layer document model every Paintsharp client shares (common/layer-core).
+kubuno-paintsharp-layer-core.workspace = true
+# The shell's token broker (the app never holds a password or a refresh token).
+kubuno-desktop-sync.workspace = true
+tracing.workspace = true
+
+[dev-dependencies]
+serde_json.workspace = true

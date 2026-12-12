@@ -9,6 +9,9 @@ number at release time, and CI publishes that section as the GitHub Release note
 
 ## [Unreleased]
 
+### Added
+- Native desktop apps, one per editor (Layer, Apex, Vertex, Keyframe, Motion, PdfWriter, FontEditor), built on Kubuno Desktop: each opens on a start page listing your documents of that kind on your Kubuno server, where you can create, open, rename and move them to the trash. Layer also runs on Linux and macOS. The editors themselves are not available in the desktop apps yet.
+
 ### Changed
 - The web editors' source code is organised by editor (layer, apex, vertex, keyframe, motion, pdfwriter, fonteditor, shell) and the largest editor pages are split into smaller modules, in preparation for the native desktop apps. Nothing changes for users.
 

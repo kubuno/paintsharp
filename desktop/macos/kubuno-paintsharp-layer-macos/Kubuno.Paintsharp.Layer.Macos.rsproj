@@ -1,0 +1,12 @@
+<Project Sdk="Kubuno.Rust.Sdk/1.1.2">
+
+  <!-- Kubuno Layer for macOS: a desktop app of the module. This file is yours: it is never overwritten by a later
+       run of the generator - edit it freely. -->
+  <PropertyGroup>
+    <CargoPackage>kubuno-paintsharp-layer-macos</CargoPackage>
+    <CargoBin>kubuno-paintsharp-layer</CargoBin>
+    <!-- One `cargo build` of the desktop workspace for every project of it (docs/RSPROJ.md, "Cargo workspaces"). -->
+    <CargoBuildScope>Workspace</CargoBuildScope>
+  </PropertyGroup>
+
+</Project>

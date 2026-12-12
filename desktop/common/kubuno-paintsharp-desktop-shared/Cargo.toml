@@ -1,0 +1,23 @@
+[package]
+name        = "kubuno-paintsharp-desktop-shared"
+description = "What every Kubuno Paintsharp desktop app shares to talk to the server: the session (the shell's token broker), the routes of the seven document kinds (list, create, rename, trash, delete, open, save) and their typed models from the module's cores"
+version.workspace    = true
+edition.workspace    = true
+license.workspace    = true
+repository.workspace = true
+
+# Portable on purpose: no `windows` crate, no UI framework. The apps plug nothing in here: the REST transport
+# goes through the shell's token broker (kubuno-desktop-sync) and the routes are typed with the document models
+# of ../../common/<editor>-core.
+[dependencies]
+kubuno-paintsharp-layer-core.workspace = true
+kubuno-paintsharp-apex-core.workspace = true
+kubuno-paintsharp-vertex-core.workspace = true
+kubuno-paintsharp-keyframe-core.workspace = true
+kubuno-paintsharp-motion-core.workspace = true
+kubuno-paintsharp-pdfwriter-core.workspace = true
+kubuno-paintsharp-fonteditor-core.workspace = true
+kubuno-desktop-sync.workspace = true
+serde.workspace      = true
+serde_json.workspace = true
+tracing.workspace    = true

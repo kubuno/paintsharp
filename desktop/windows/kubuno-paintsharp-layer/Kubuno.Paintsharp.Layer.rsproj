@@ -1,0 +1,13 @@
+<Project Sdk="Kubuno.Rust.Sdk/1.1.2">
+
+  <!-- Kubuno Layer for Windows (kubuno-paintsharp-layer.exe): the entry point that registers the Windows platform
+       and runs the window of kubuno-paintsharp-layer-ui. This file is yours: it is never overwritten by a later run of
+       the generator - edit it freely. -->
+  <PropertyGroup>
+    <CargoPackage>kubuno-paintsharp-layer</CargoPackage>
+    <CargoBin>kubuno-paintsharp-layer</CargoBin>
+    <!-- One `cargo build` of the desktop workspace for every project of it (docs/RSPROJ.md, "Cargo workspaces"). -->
+    <CargoBuildScope>Workspace</CargoBuildScope>
+  </PropertyGroup>
+
+</Project>

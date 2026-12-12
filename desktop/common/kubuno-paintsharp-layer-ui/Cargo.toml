@@ -1,0 +1,25 @@
+[package]
+name        = "kubuno-paintsharp-layer-ui"
+description = "Layer's window, portable: linked by the Windows, Linux and macOS entry points: the .kbview start window (the account's documents with New / Open / Rename / Delete) and the empty editor area, the user controls, the resources, over the Kubuno desktop framework"
+version.workspace    = true
+edition.workspace    = true
+license.workspace    = true
+repository.workspace = true
+
+# The library holds everything the Visual Studio designer must link to render the views: the main window
+# (`LayerWindow`) and its user controls (`DocumentsPage`, `EditorPage`).
+[lib]
+name = "kubuno_paintsharp_layer_ui"
+path = "src/lib.rs"
+
+[dependencies]
+# The portable app: the launch options, the document library, the platform extension points.
+kubuno-paintsharp-layer-common.workspace = true
+# The Kubuno desktop programming model (Application::run, #[kubuno_desktop::view], user controls, resources): it
+# re-exports kubuno-desktop-views, kubuno-desktop-controls and kubuno-desktop-ui. Written `= { workspace = true }`,
+# not `.workspace = true`: the views macros read this manifest to find the facade.
+kubuno-desktop = { workspace = true }
+# The title bar's waffle and avatar (`ShowWaffle` / `ShowAccount`), and their data through the shell's broker.
+kubuno-desktop-shell-controls.workspace = true
+kubuno-desktop-header-data.workspace    = true
+kubuno-desktop-sync.workspace           = true

@@ -1,0 +1,24 @@
+<!--
+  Kubuno Vertex's window, laid out like the web module's start page (ModuleHome): the tall 64-DIP title bar of
+  the Paintsharp editors with the waffle and the account menus, then the body. The body shows the account's
+  documents (DocumentsPage: the framework's StartPage, recent files and browser, with New) until one is opened,
+  then the editor area (EditorPage: an empty placeholder until the editing surface is ported). A right click on a
+  document opens Open / Rename / Move to trash.
+-->
+<Panel xmlns="https://kubuno.com/views" xmlns:x="https://kubuno.com/views/x" DesignWidth="1280" DesignHeight="760" Title="{Binding WindowTitle}" Icon="{Res app_icon}" ShowIcon="false"
+       TitleBarStyle="Tall" ShowWaffle="true" ShowAccount="true"
+       OnLoad="vertex_window_load">
+  <!-- A document's right-click menu (the start page's `menu` command). -->
+  <Command x:Name="cmd_start_open" Label="{Res start_open}" SmallIcon="FolderOpen" OnExecute="start_open_execute"/>
+  <Command x:Name="cmd_start_rename" Label="{Res start_rename}" SmallIcon="Pencil" OnExecute="start_rename_execute"/>
+  <Command x:Name="cmd_start_delete" Label="{Res start_delete}" SmallIcon="Trash2" OnExecute="start_delete_execute"/>
+  <ContextMenu x:Name="start_menu">
+    <MenuItem Command="cmd_start_open"/>
+    <MenuItem Command="cmd_start_rename"/>
+    <MenuSeparator/>
+    <MenuItem Command="cmd_start_delete"/>
+  </ContextMenu>
+
+  <DocumentsPage x:Name="documents" Dock="Fill" Visible="{Binding ShowDocuments}" OnCommandRequested="documents_command"/>
+  <EditorPage x:Name="editor" Dock="Fill" Visible="{Binding ShowEditor}" OnBackRequested="editor_back"/>
+</Panel>

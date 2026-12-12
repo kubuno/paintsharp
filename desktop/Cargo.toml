@@ -1,0 +1,100 @@
+# Kubuno Paintsharp: the desktop apps of the Paintsharp module (Layer, Apex, Vertex, Keyframe, Motion, PdfWriter,
+# FontEditor). ONE Cargo workspace for every operating system, independent of the server's (../server/Cargo.toml):
+#
+#   common/   the portable apps: per editor the launch options, the document library (list / create / rename /
+#             delete / open through the server session) and the platform extension points (traits with portable
+#             defaults, `platform.rs`); the server session every editor shares (`kubuno-paintsharp-desktop-shared`);
+#             and Layer's window (`kubuno-paintsharp-layer-ui`: the .kbview views and resources, over the framework)
+#   windows/  only what Windows does differently: the `kubuno-paintsharp-<editor>.exe` entry points (splash,
+#             manifest, icon); the six editors other than Layer also hold their window there for now
+#   linux/, macos/  the entry points running the common app and its window on the framework's portable host
+#
+# The document models are the module's shared cores (../common/<editor>-core, kubuno-paintsharp-<editor>-core).
+# The Kubuno desktop framework (kubuno-desktop and the layers it re-exports, the shell's header controls and
+# data) and the common crates of Kubuno Desktop (sync, account) come from the core repository (desktop/) by git
+# tag, never by path: the app builds from this repository alone and links the framework statically. The
+# Windows-only crates are built on Windows only (CI selects the packages per OS: `-p`).
+[workspace]
+resolver = "2"
+members  = [
+    "common/kubuno-paintsharp-desktop-shared",
+    "common/kubuno-paintsharp-layer-ui",
+    "common/kubuno-paintsharp-layer-common",
+    "common/kubuno-paintsharp-apex-common",
+    "common/kubuno-paintsharp-vertex-common",
+    "common/kubuno-paintsharp-keyframe-common",
+    "common/kubuno-paintsharp-motion-common",
+    "common/kubuno-paintsharp-pdfwriter-common",
+    "common/kubuno-paintsharp-fonteditor-common",
+    "windows/kubuno-paintsharp-layer",
+    "windows/kubuno-paintsharp-apex",
+    "windows/kubuno-paintsharp-vertex",
+    "windows/kubuno-paintsharp-keyframe",
+    "windows/kubuno-paintsharp-motion",
+    "windows/kubuno-paintsharp-pdfwriter",
+    "windows/kubuno-paintsharp-fonteditor",
+    "linux/kubuno-paintsharp-layer-linux",
+    "macos/kubuno-paintsharp-layer-macos",
+]
+# A bare `cargo build`/`cargo run` (and Visual Studio's workspace build) builds only these. The per-OS entry
+# points (linux/, macos/) share the `kubuno-paintsharp-layer` binary filename with windows/, so building them all
+# at once on one OS makes them overwrite each other's output non-deterministically; they are built on their own
+# OS with `-p` (see the note above). Excluding them here keeps the Windows build producing the real Windows binary.
+default-members = [
+    "common/kubuno-paintsharp-desktop-shared",
+    "common/kubuno-paintsharp-layer-ui",
+    "common/kubuno-paintsharp-layer-common",
+    "common/kubuno-paintsharp-apex-common",
+    "common/kubuno-paintsharp-vertex-common",
+    "common/kubuno-paintsharp-keyframe-common",
+    "common/kubuno-paintsharp-motion-common",
+    "common/kubuno-paintsharp-pdfwriter-common",
+    "common/kubuno-paintsharp-fonteditor-common",
+    "windows/kubuno-paintsharp-layer",
+    "windows/kubuno-paintsharp-apex",
+    "windows/kubuno-paintsharp-vertex",
+    "windows/kubuno-paintsharp-keyframe",
+    "windows/kubuno-paintsharp-motion",
+    "windows/kubuno-paintsharp-pdfwriter",
+    "windows/kubuno-paintsharp-fonteditor",
+]
+
+[workspace.package]
+version    = "0.1.0"   # Kubuno Paintsharp desktop's own version
+edition    = "2021"
+license    = "AGPL-3.0-or-later"
+repository = "https://github.com/kubuno/paintsharp"
+
+[workspace.dependencies]
+# The server session every Paintsharp desktop app shares (the routes of every document kind, typed with the cores).
+kubuno-paintsharp-desktop-shared = { path = "common/kubuno-paintsharp-desktop-shared" }
+# Layer's window: the .kbview views and resources, run by every OS entry point.
+kubuno-paintsharp-layer-ui       = { path = "common/kubuno-paintsharp-layer-ui" }
+# Per editor: its portable app and the document model every Paintsharp client shares.
+kubuno-paintsharp-layer-common = { path = "common/kubuno-paintsharp-layer-common" }
+kubuno-paintsharp-layer-core   = { path = "../common/layer-core" }
+kubuno-paintsharp-apex-common = { path = "common/kubuno-paintsharp-apex-common" }
+kubuno-paintsharp-apex-core   = { path = "../common/apex-core" }
+kubuno-paintsharp-vertex-common = { path = "common/kubuno-paintsharp-vertex-common" }
+kubuno-paintsharp-vertex-core   = { path = "../common/vertex-core" }
+kubuno-paintsharp-keyframe-common = { path = "common/kubuno-paintsharp-keyframe-common" }
+kubuno-paintsharp-keyframe-core   = { path = "../common/keyframe-core" }
+kubuno-paintsharp-motion-common = { path = "common/kubuno-paintsharp-motion-common" }
+kubuno-paintsharp-motion-core   = { path = "../common/motion-core" }
+kubuno-paintsharp-pdfwriter-common = { path = "common/kubuno-paintsharp-pdfwriter-common" }
+kubuno-paintsharp-pdfwriter-core   = { path = "../common/pdfwriter-core" }
+kubuno-paintsharp-fonteditor-common = { path = "common/kubuno-paintsharp-fonteditor-common" }
+kubuno-paintsharp-fonteditor-core   = { path = "../common/fonteditor-core" }
+
+# One tag of the core repository pins every framework and common crate (core desktop/README.md,
+# "Versions and tags"). Bump them together.
+kubuno-desktop                    = { git = "https://github.com/kubuno/core", tag = "desktop-v0.1.15-alpha" }
+kubuno-desktop-shell-controls     = { git = "https://github.com/kubuno/core", tag = "desktop-v0.1.15-alpha" }
+kubuno-desktop-header-data        = { git = "https://github.com/kubuno/core", tag = "desktop-v0.1.15-alpha" }
+kubuno-desktop-sync               = { git = "https://github.com/kubuno/core", tag = "desktop-v0.1.15-alpha" }
+kubuno-desktop-account            = { git = "https://github.com/kubuno/core", tag = "desktop-v0.1.15-alpha" }
+
+serde      = { version = "1", features = ["derive"] }
+# `float_roundtrip` keeps the numbers it parses exact.
+serde_json = { version = "1", features = ["float_roundtrip"] }
+tracing    = "0.1"

@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Resources Version="1">
+  <Icon Name="app_icon" File="../../assets/apex.ico" Comment="The application icon (the module's web logo)"/>
+  <String Name="app_title">Kubuno Apex</String>
+  <String Name="start_new">New vector project</String>
+  <String Name="start_recent">Recent</String>
+  <String Name="start_browse">Browse</String>
+  <String Name="start_browse_title">Vector projects</String>
+  <String Name="start_default_title">Untitled vector project</String>
+  <String Name="start_recent_empty">Use the Browse tab to access your documents.</String>
+  <String Name="start_signed_out">Sign in to Kubuno Desktop to see your vector projects.</String>
+  <String Name="start_empty_title">No vector projects</String>
+  <String Name="start_empty_create">Create your first vector project</String>
+  <String Name="start_open">Open in Apex</String>
+  <String Name="start_rename">Rename</String>
+  <String Name="start_delete">Move to trash</String>
+  <String Name="untitled">Untitled</String>
+  <String Name="months_short">Jan,Feb,Mar,Apr,May,Jun,Jul,Aug,Sep,Oct,Nov,Dec</String>
+  <String Name="date_short">{month} {day}</String>
+  <String Name="cancel">Cancel</String>
+  <String Name="new_title">New vector project</String>
+  <String Name="new_message">Name of the new document:</String>
+  <String Name="default_title">Untitled vector project</String>
+  <String Name="rename_title">Rename</String>
+  <String Name="rename_message">New name:</String>
+  <String Name="trash_title">Move this project to the trash?</String>
+  <String Name="trash_text">The vector project will be moved to the trash.</String>
+  <String Name="status_loading">Loading...</String>
+  <String Name="status_count">{n} document(s)</String>
+  <String Name="status_failed">Error: {error}</String>
+  <String Name="editor_back">Back to the list</String>
+  <String Name="editor_placeholder">The Apex editing surface will be ported here in a later version. For now this window opens, lists, creates, renames and trashes your documents.</String>
+</Resources>

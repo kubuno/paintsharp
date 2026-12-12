@@ -1,0 +1,88 @@
+name: Desktop
+
+# The module's desktop apps (desktop/, one Cargo workspace), apart from the server's workflows.
+# - common: the portable apps (desktop/common: the shared server session, the per-editor apps, Layer's window) and
+#   the thin Linux/macOS entry points of Layer, tested on Linux and macOS, and checked for the other systems' targets;
+# - windows: the whole workspace with the Windows overrides (desktop/windows): the seven editors for Windows
+#   (kubuno-paintsharp-<editor>.exe), native Win32 apps built against the Kubuno desktop framework, taken from
+#   kubuno/core by git tag and linked statically.
+# The document models (common/<editor>-core) are tested on their own, on every system.
+on:
+  push:
+    branches: [main]
+    paths: ['desktop/**', 'common/**', '.github/workflows/desktop.yml']
+    tags: ['v*']
+  pull_request:
+    branches: [main]
+    paths: ['desktop/**', 'common/**', '.github/workflows/desktop.yml']
+  workflow_dispatch:
+
+jobs:
+  cores:
+    name: cores (${{ matrix.os }})
+    strategy:
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with: { components: clippy }
+      - name: clippy and test every core
+        shell: bash
+        run: |
+          for core in common/*-core; do
+            (cd "$core" && cargo clippy --all-targets -- -D warnings && cargo test)
+          done
+
+  common:
+    name: common (${{ matrix.os }})
+    strategy:
+      matrix:
+        include:
+          - { os: ubuntu-latest, entry: kubuno-paintsharp-layer-linux, other: aarch64-apple-darwin }
+          - { os: macos-latest, entry: kubuno-paintsharp-layer-macos, other: x86_64-unknown-linux-gnu }
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        working-directory: desktop
+    env:
+      PACKAGES: -p kubuno-paintsharp-desktop-shared -p kubuno-paintsharp-layer-common -p kubuno-paintsharp-apex-common -p kubuno-paintsharp-vertex-common -p kubuno-paintsharp-keyframe-common -p kubuno-paintsharp-motion-common -p kubuno-paintsharp-pdfwriter-common -p kubuno-paintsharp-fonteditor-common -p kubuno-paintsharp-layer-ui -p ${{ matrix.entry }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with: { components: clippy }
+      - uses: Swatinem/rust-cache@v2
+        with: { workspaces: desktop }
+      - name: clippy (deny warnings)
+        run: cargo clippy --locked $PACKAGES --all-targets -- -D warnings
+      - name: test
+        run: cargo test --locked $PACKAGES
+      - name: build the entry point
+        run: cargo build --locked -p ${{ matrix.entry }}
+
+  windows:
+    name: windows
+    runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: desktop
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: dtolnay/rust-toolchain@stable
+        with: { components: clippy }
+      - uses: Swatinem/rust-cache@v2
+        with: { workspaces: desktop }
+      # The workspace's default members: everything but the Linux and macOS entry points.
+      - name: clippy (deny warnings)
+        run: cargo clippy --locked --all-targets -- -D warnings
+      - name: test
+        run: cargo test --locked
+      - name: build
+        run: cargo build --locked --release -p kubuno-paintsharp-layer -p kubuno-paintsharp-apex -p kubuno-paintsharp-vertex -p kubuno-paintsharp-keyframe -p kubuno-paintsharp-motion -p kubuno-paintsharp-pdfwriter -p kubuno-paintsharp-fonteditor
+      - uses: actions/upload-artifact@v4
+        with:
+          name: kubuno-paintsharp-windows-x64
+          path: |
+            desktop/target/release/kubuno-paintsharp-*.exe
