@@ -15,4 +15,5 @@
 
 pub mod app;
 pub mod library;
+pub mod local;
 pub mod platform;

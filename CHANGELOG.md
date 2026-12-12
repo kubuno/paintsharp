@@ -10,7 +10,8 @@ number at release time, and CI publishes that section as the GitHub Release note
 ## [Unreleased]
 
 ### Added
-- Native desktop apps, one per editor (Layer, Apex, Vertex, Keyframe, Motion, PdfWriter, FontEditor), built on Kubuno Desktop: each opens on a start page listing your documents of that kind on your Kubuno server, where you can create, open, rename and move them to the trash. Layer also runs on Linux and macOS. The editors themselves are not available in the desktop apps yet.
+- Native desktop apps, one per editor (Layer, Apex, Vertex, Keyframe, Motion, PdfWriter, FontEditor), built on Kubuno Desktop: each opens on a start page listing your documents of that kind on your Kubuno server, where you can create, open, rename and move them to the trash. Layer also runs on Linux and macOS. The editors are arriving one by one:
+- Keyframe desktop: animate rectangles, ellipses and text on a zoomable stage with a timeline of keyframes per property (position, rotation, scale, opacity, colour), seven easing curves, play/pause/loop, onion skin, undo/redo and keyboard shortcuts; opens and saves the same animations as the web editor, from your server or from a local file. Layers it cannot draw yet are kept intact and shown as placeholders.
 
 ### Changed
 - The web editors' source code is organised by editor (layer, apex, vertex, keyframe, motion, pdfwriter, fonteditor, shell) and the largest editor pages are split into smaller modules, in preparation for the native desktop apps. Nothing changes for users.

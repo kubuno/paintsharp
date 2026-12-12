@@ -19,6 +19,8 @@ path = "src/main.rs"
 [dependencies]
 # The portable app: the launch options, the document library, the platform extension points.
 kubuno-paintsharp-keyframe-common.workspace = true
+# The document model, the engine and the editing operations.
+kubuno-paintsharp-keyframe-core.workspace = true
 # The Kubuno desktop programming model (Application::run, #[kubuno_desktop::view], user controls, resources): it
 # re-exports kubuno-desktop-views, kubuno-desktop-controls and kubuno-desktop-ui. Written `= { workspace = true }`,
 # not `.workspace = true`: the views macros read this manifest to find the facade.

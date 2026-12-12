@@ -1,19 +1,29 @@
 //! `kubuno-paintsharp-keyframe-core` - the engine of **Keyframe**, Paintsharp's 2D animation editor, shared by
 //! every client.
 //!
-//! Role (today and later):
-//!
-//! - today: the serde document model of what the server stores and returns for an animation
-//!   (`/api/v1/paintsharp/animations`, `paintsharp/server/src/models/animation.rs`, `web/src/api.ts`): the list
-//!   row with its composition settings, the animation with its `anim_data` (layers + bones) and assets (the
-//!   `.kbanm` file), and the request bodies;
-//! - later (desktop phase 2): the animation engine - the timeline, keyframes and easing, bezier/spring
-//!   interpolation, bones, the frame renderer and the Lottie export - ported from the web editor
-//!   (`KeyframeEditorPage.tsx`, `web/src/anim/**`).
+//! - [`model`] / [`layer`]: the document exactly as the server stores it (`/api/v1/paintsharp/animations`, the
+//!   `.kbanm` file): the composition settings, the layers with their animated properties and keyframes. Every
+//!   struct keeps the fields it does not know, so a document read and written back loses nothing (the Apex /
+//!   Layer scenes embedded in `paint` layers, future fields...).
+//! - [`engine`]: the interpolation engine ported from the web editor (`web/src/keyframe/editor/engine.ts`):
+//!   linear / hold / cubic-bezier easing and the value of a property at a frame.
+//! - [`scene`]: the stage geometry - layer size, transforms, hit-testing and the selection handles.
+//! - [`render`]: draws a frame (layers, onion skin, selection) on a portable [`render::Surface`].
+//! - [`editor`]: the editing session - selection, playhead, layer and keyframe operations, the stage gestures
+//!   (move, scale, rotate) and the undo / redo stack.
+//! - [`file`]: reading and writing the document as JSON text, and the new-document template.
 //!
 //! No UI, no Windows API, no clock, no I/O: platform-neutral for `wasm32-unknown-unknown`, Linux and macOS.
-//! Layers and assets are carried as JSON values until the engine models them.
 
+pub mod color;
+pub mod editor;
+pub mod engine;
+pub mod file;
+pub mod layer;
 pub mod model;
+pub mod render;
+pub mod scene;
 
+pub use editor::{Editor, NewLayer};
+pub use layer::{ColorKey, Easing, Extra, Key, Layer, NumKey, Prop, Properties, TrackKey};
 pub use model::{AnimData, Keyframe, KeyframeComposition, KeyframeSummary, NewKeyframe};

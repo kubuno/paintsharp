@@ -3,6 +3,7 @@
 
 use kubuno_paintsharp_desktop_shared::docs::KeyframeAnimations;
 use kubuno_paintsharp_desktop_shared::{ApiResult, DocKind, Kind};
+use kubuno_paintsharp_keyframe_core::{AnimData, Keyframe};
 
 pub use kubuno_paintsharp_desktop_shared::{Created, DocRow, Error, Session};
 
@@ -35,6 +36,16 @@ pub fn session() -> ApiResult<Session> {
 pub fn open(session: &Session, id: &str) -> ApiResult<Opened> {
     let doc = library(session).get(id)?;
     Ok(Opened { id: id.to_string(), title: KeyframeAnimations::title_of(&doc), description: KeyframeAnimations::describe(&doc) })
+}
+
+/// Reads the whole animation `id` from the server (composition, layers, assets), for the editing surface.
+pub fn open_full(session: &Session, id: &str) -> ApiResult<Keyframe> {
+    library(session).get(id)
+}
+
+/// Saves the animation data of `id` to the server (`PUT /animations/:id/data`, the same body as the web editor).
+pub fn save_data(session: &Session, id: &str, data: &AnimData) -> ApiResult<()> {
+    library(session).save(id, data)
 }
 
 #[cfg(test)]

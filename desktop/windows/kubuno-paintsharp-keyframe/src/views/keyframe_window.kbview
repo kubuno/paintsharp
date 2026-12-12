@@ -1,13 +1,14 @@
 <!--
-  Kubuno Keyframe's window, laid out like the web module's start page (ModuleHome): the tall 64-DIP title bar of
-  the Paintsharp editors with the waffle and the account menus, then the body. The body shows the account's
-  documents (DocumentsPage: the framework's StartPage, recent files and browser, with New) until one is opened,
-  then the editor area (EditorPage: an empty placeholder until the editing surface is ported). A right click on a
-  document opens Open / Rename / Move to trash.
+  Kubuno Keyframe's window, laid out like the web editor (KeyframeEditorPage.tsx): the tall 64-DIP title bar of the
+  Paintsharp editors with the waffle and the account menus; then, until an animation is open, the start page of
+  the account's animations (DocumentsPage); once one is open, the editor - the ribbon (File, Home, Animation,
+  View), the stage with the properties panel docked on the right, the timeline (layers, ruler, keyframes) under
+  it, and the status bar (frame, time, zoom). A right click on a document of the start page opens
+  Open / Rename / Move to trash.
 -->
-<Panel xmlns="https://kubuno.com/views" xmlns:x="https://kubuno.com/views/x" DesignWidth="1280" DesignHeight="760" Title="{Binding WindowTitle}" Icon="{Res app_icon}" ShowIcon="false"
+<Panel xmlns="https://kubuno.com/views" xmlns:x="https://kubuno.com/views/x" DesignWidth="1440" DesignHeight="900" Title="{Binding WindowTitle}" Icon="{Res app_icon}" ShowIcon="false"
        TitleBarStyle="Tall" ShowWaffle="true" ShowAccount="true"
-       OnLoad="keyframe_window_load">
+       OnLoad="keyframe_window_load" OnFormClosing="keyframe_window_closing">
   <!-- A document's right-click menu (the start page's `menu` command). -->
   <Command x:Name="cmd_start_open" Label="{Res start_open}" SmallIcon="FolderOpen" OnExecute="start_open_execute"/>
   <Command x:Name="cmd_start_rename" Label="{Res start_rename}" SmallIcon="Pencil" OnExecute="start_rename_execute"/>
@@ -19,6 +20,161 @@
     <MenuItem Command="cmd_start_delete"/>
   </ContextMenu>
 
+  <!-- The playback clock: ticks while playing, the window advances the playhead by the elapsed time. -->
+  <Timer x:Name="play_timer" Interval="16" Enabled="{Binding Playing}" OnTick="play_tick"/>
+
+  <!-- Document. -->
+  <Command x:Name="cmd_save" Label="{Res cmd_save}" SmallIcon="Save" Shortcut="Ctrl+S" Enabled="{Binding CanSave}" OnExecute="save_execute"/>
+  <!-- Tools. -->
+  <Command x:Name="cmd_tool_select" Label="{Res tool_select}" SmallIcon="MousePointer2" IsCheckable="true" Checked="{Binding ToolSelect}" OnExecute="tool_select_execute"/>
+  <Command x:Name="cmd_tool_hand" Label="{Res tool_hand}" SmallIcon="Hand" IsCheckable="true" Checked="{Binding ToolHand}" OnExecute="tool_hand_execute"/>
+  <Command x:Name="cmd_tool_rectangle" Label="{Res tool_rectangle}" SmallIcon="Square" IsCheckable="true" Checked="{Binding ToolRectangle}" OnExecute="tool_rectangle_execute"/>
+  <Command x:Name="cmd_tool_ellipse" Label="{Res tool_ellipse}" SmallIcon="Circle" IsCheckable="true" Checked="{Binding ToolEllipse}" OnExecute="tool_ellipse_execute"/>
+  <Command x:Name="cmd_tool_text" Label="{Res tool_text}" SmallIcon="Type" IsCheckable="true" Checked="{Binding ToolText}" OnExecute="tool_text_execute"/>
+  <!-- Layers. -->
+  <Command x:Name="cmd_add_rect" Label="{Res cmd_add_rect}" SmallIcon="Square" OnExecute="add_rect_execute"/>
+  <Command x:Name="cmd_add_ellipse" Label="{Res cmd_add_ellipse}" SmallIcon="Circle" OnExecute="add_ellipse_execute"/>
+  <Command x:Name="cmd_add_text" Label="{Res cmd_add_text}" SmallIcon="Type" OnExecute="add_text_execute"/>
+  <Command x:Name="cmd_duplicate" Label="{Res cmd_duplicate}" SmallIcon="Copy" Shortcut="Ctrl+D" Enabled="{Binding HasSelection}" OnExecute="duplicate_execute"/>
+  <Command x:Name="cmd_delete" Label="{Res cmd_delete}" SmallIcon="Trash2" Shortcut="Delete" Enabled="{Binding CanDelete}" OnExecute="delete_execute"/>
+  <Command x:Name="cmd_up" Label="{Res cmd_up}" SmallIcon="ArrowUp" Enabled="{Binding HasSelection}" OnExecute="up_execute"/>
+  <Command x:Name="cmd_down" Label="{Res cmd_down}" SmallIcon="ArrowDown" Enabled="{Binding HasSelection}" OnExecute="down_execute"/>
+  <!-- Editing. -->
+  <Command x:Name="cmd_undo" Label="{Res cmd_undo}" SmallIcon="Undo2" Shortcut="Ctrl+Z" Enabled="{Binding CanUndo}" OnExecute="undo_execute"/>
+  <Command x:Name="cmd_redo" Label="{Res cmd_redo}" SmallIcon="Redo2" Shortcut="Ctrl+Y" Enabled="{Binding CanRedo}" OnExecute="redo_execute"/>
+  <Command x:Name="cmd_redo_alt" Label="{Res cmd_redo}" Shortcut="Ctrl+Shift+Z" Enabled="{Binding CanRedo}" OnExecute="redo_execute"/>
+  <!-- Playback. -->
+  <Command x:Name="cmd_first" Label="{Res cmd_first}" SmallIcon="SkipBack" Shortcut="Home" OnExecute="first_execute"/>
+  <Command x:Name="cmd_prev" Label="{Res cmd_prev}" SmallIcon="StepBack" OnExecute="prev_execute"/>
+  <Command x:Name="cmd_play" Label="{Res cmd_play}" SmallIcon="Play" IsCheckable="true" Checked="{Binding Playing}" OnExecute="play_execute"/>
+  <Command x:Name="cmd_next" Label="{Res cmd_next}" SmallIcon="StepForward" OnExecute="next_execute"/>
+  <Command x:Name="cmd_last" Label="{Res cmd_last}" SmallIcon="SkipForward" Shortcut="End" OnExecute="last_execute"/>
+  <Command x:Name="cmd_loop" Label="{Res cmd_loop}" SmallIcon="Repeat" IsCheckable="true" Checked="{Binding Looping}" OnExecute="loop_execute"/>
+  <!-- Keyframes. -->
+  <Command x:Name="cmd_key" Label="{Res cmd_key}" SmallIcon="Diamond" Enabled="{Binding HasSelection}" OnExecute="key_execute"/>
+  <Command x:Name="cmd_autokey" Label="{Res cmd_autokey}" SmallIcon="CircleDot" IsCheckable="true" Checked="{Binding AutoKey}" OnExecute="autokey_execute"/>
+  <Command x:Name="cmd_delkey" Label="{Res cmd_delkey}" SmallIcon="Eraser" Enabled="{Binding HasKeys}" OnExecute="delkey_execute"/>
+  <Command x:Name="cmd_onion" Label="{Res cmd_onion}" SmallIcon="Layers" IsCheckable="true" Checked="{Binding Onion}" OnExecute="onion_execute"/>
+  <Command x:Name="cmd_ease_linear" Label="{Res easing_linear}" SmallIcon="Minus" Enabled="{Binding HasKeys}" OnExecute="ease_linear_execute"/>
+  <Command x:Name="cmd_ease_ease" Label="{Res easing_ease}" SmallIcon="Spline" Enabled="{Binding HasKeys}" OnExecute="ease_ease_execute"/>
+  <Command x:Name="cmd_ease_in" Label="{Res easing_ease_in}" SmallIcon="TrendingUp" Enabled="{Binding HasKeys}" OnExecute="ease_in_execute"/>
+  <Command x:Name="cmd_ease_out" Label="{Res easing_ease_out}" SmallIcon="TrendingDown" Enabled="{Binding HasKeys}" OnExecute="ease_out_execute"/>
+  <Command x:Name="cmd_ease_inout" Label="{Res easing_ease_inout}" SmallIcon="Activity" Enabled="{Binding HasKeys}" OnExecute="ease_inout_execute"/>
+  <Command x:Name="cmd_ease_back" Label="{Res easing_back}" SmallIcon="Undo2" Enabled="{Binding HasKeys}" OnExecute="ease_back_execute"/>
+  <Command x:Name="cmd_ease_hold" Label="{Res easing_hold}" SmallIcon="Pause" Enabled="{Binding HasKeys}" OnExecute="ease_hold_execute"/>
+  <!-- View. -->
+  <Command x:Name="cmd_zin" Label="{Res cmd_zin}" SmallIcon="ZoomIn" OnExecute="zin_execute"/>
+  <Command x:Name="cmd_zout" Label="{Res cmd_zout}" SmallIcon="ZoomOut" OnExecute="zout_execute"/>
+  <Command x:Name="cmd_zfit" Label="{Res cmd_zfit}" SmallIcon="Maximize2" OnExecute="zfit_execute"/>
+  <Command x:Name="cmd_zreset" Label="{Res cmd_zreset}" SmallIcon="RotateCcw" OnExecute="zreset_execute"/>
+
   <DocumentsPage x:Name="documents" Dock="Fill" Visible="{Binding ShowDocuments}" OnCommandRequested="documents_command"/>
-  <EditorPage x:Name="editor" Dock="Fill" Visible="{Binding ShowEditor}" OnBackRequested="editor_back"/>
+
+  <Panel x:Name="editor_host" Dock="Fill" Visible="{Binding ShowEditor}">
+    <Ribbon x:Name="ribbon" Dock="Top" Tone="Documents" SelectedTab="{Binding ActiveRibbonTab}">
+      <RibbonQuickAccessToolbar>
+        <RibbonButton x:Name="qat_save" Command="cmd_save"/>
+        <RibbonButton x:Name="qat_undo" Command="cmd_undo"/>
+        <RibbonButton x:Name="qat_redo" Command="cmd_redo"/>
+        <RibbonToggleButton x:Name="qat_play" Command="cmd_play"/>
+      </RibbonQuickAccessToolbar>
+      <RibbonBackstage x:Name="backstage" Header="{Res tab_file}" KeyTip="F">
+        <BackstageTab x:Name="bs_info" Header="{Res bs_info}" Icon="Info">
+          <BackstageInfo x:Name="backstage_info" DocumentTitle="{Binding DocTitle}" Size="{Binding InfoSize}" Length="{Binding InfoLength}" Layers="{Binding InfoLayers}" Location="{Binding InfoLocation}"/>
+        </BackstageTab>
+        <BackstageSeparator/>
+        <BackstageButton x:Name="bs_save" Label="{Res cmd_save}" SmallIcon="Save" OnClick="bs_save_click"/>
+        <BackstageButton x:Name="bs_documents" Label="{Res bs_documents}" SmallIcon="FolderOpen" Visible="{Binding CanGoBack}" OnClick="bs_documents_click"/>
+        <BackstageButton x:Name="bs_close" Label="{Res bs_close}" SmallIcon="X" OnClick="bs_close_click"/>
+      </RibbonBackstage>
+      <RibbonTab x:Name="tab_home" Header="{Res tab_home}" KeyTip="H">
+        <RibbonGroup x:Name="grp_tools" Header="{Res grp_tools}">
+          <RibbonToggleButton Command="cmd_tool_select" Size="Large"/>
+          <RibbonToggleButton Command="cmd_tool_hand"/>
+          <RibbonToggleButton Command="cmd_tool_rectangle"/>
+          <RibbonToggleButton Command="cmd_tool_ellipse"/>
+          <RibbonToggleButton Command="cmd_tool_text"/>
+        </RibbonGroup>
+        <RibbonGroup x:Name="grp_layers" Header="{Res grp_layers}">
+          <RibbonButton Command="cmd_add_rect"/>
+          <RibbonButton Command="cmd_add_ellipse"/>
+          <RibbonButton Command="cmd_add_text"/>
+          <RibbonButton Command="cmd_duplicate"/>
+          <RibbonButton Command="cmd_up"/>
+          <RibbonButton Command="cmd_down"/>
+          <RibbonButton Command="cmd_delete"/>
+        </RibbonGroup>
+        <RibbonGroup x:Name="grp_edit" Header="{Res grp_edit}">
+          <RibbonButton Command="cmd_undo"/>
+          <RibbonButton Command="cmd_redo"/>
+        </RibbonGroup>
+      </RibbonTab>
+      <RibbonTab x:Name="tab_animation" Header="{Res tab_animation}" KeyTip="A">
+        <RibbonGroup x:Name="grp_playback" Header="{Res grp_playback}">
+          <RibbonButton Command="cmd_first"/>
+          <RibbonButton Command="cmd_prev"/>
+          <RibbonToggleButton Command="cmd_play" Size="Large"/>
+          <RibbonButton Command="cmd_next"/>
+          <RibbonButton Command="cmd_last"/>
+          <RibbonToggleButton Command="cmd_loop"/>
+        </RibbonGroup>
+        <RibbonGroup x:Name="grp_keys" Header="{Res grp_keys}">
+          <RibbonButton Command="cmd_key" Size="Large"/>
+          <RibbonToggleButton Command="cmd_autokey"/>
+          <RibbonButton Command="cmd_delkey"/>
+          <RibbonToggleButton Command="cmd_onion"/>
+        </RibbonGroup>
+        <RibbonGroup x:Name="grp_easing" Header="{Res grp_easing}">
+          <RibbonButton Command="cmd_ease_linear"/>
+          <RibbonButton Command="cmd_ease_ease"/>
+          <RibbonButton Command="cmd_ease_in"/>
+          <RibbonButton Command="cmd_ease_out"/>
+          <RibbonButton Command="cmd_ease_inout"/>
+          <RibbonButton Command="cmd_ease_back"/>
+          <RibbonButton Command="cmd_ease_hold"/>
+        </RibbonGroup>
+      </RibbonTab>
+      <RibbonTab x:Name="tab_view" Header="{Res tab_view}" KeyTip="W">
+        <RibbonGroup x:Name="grp_zoom" Header="{Res grp_zoom}">
+          <RibbonButton Command="cmd_zin" Size="Large"/>
+          <RibbonButton Command="cmd_zout"/>
+          <RibbonButton Command="cmd_zfit"/>
+          <RibbonButton Command="cmd_zreset"/>
+        </RibbonGroup>
+        <RibbonGroup x:Name="grp_view_onion" Header="{Res cmd_onion}">
+          <RibbonToggleButton Command="cmd_onion"/>
+        </RibbonGroup>
+      </RibbonTab>
+    </Ribbon>
+
+    <!-- The status bar: frame, time, frame rate and layers on the left, the stage zoom on the right. -->
+    <Panel x:Name="status_band" Dock="Bottom" Height="28" BackColor="Surface1">
+      <Panel x:Name="status_rule" Dock="Top" Height="1" BackColor="Border"/>
+      <ZoomControl x:Name="status_zoom" AccessibleName="{Res acc_zoom}" Dock="Right" Width="230" Value="{Binding ZoomPercent}" OnValueChanged="status_zoom_changed" ZoomOutText="{Res zoom_out}" ZoomInText="{Res zoom_in}" ZoomResetText="{Res zoom_reset}" ZoomLabelText="{Res zoom_label}"/>
+      <StatusBar x:Name="status_bar" Dock="Fill">
+        <StatusLabel x:Name="status_frame" Text="{Binding FrameStatus}"/>
+        <StatusLabel x:Name="status_time" Text="{Binding TimeStatus}"/>
+        <StatusLabel x:Name="status_fps" Text="{Binding FpsStatus}"/>
+        <StatusLabel x:Name="status_layers" Text="{Binding LayersStatus}"/>
+        <StatusLabel x:Name="status_note" Text="{Binding NoteStatus}"/>
+        <StatusLabel x:Name="status_spring" Spring="true"/>
+      </StatusBar>
+    </Panel>
+
+    <!-- The timeline under the stage. -->
+    <Panel x:Name="timeline_band" Dock="Bottom" Height="270" BackColor="Surface1">
+      <Panel x:Name="timeline_rule" Dock="Top" Height="1" BackColor="Border"/>
+      <TimelineView x:Name="timeline" AccessibleName="{Res acc_timeline}" Dock="Fill" OnChanged="timeline_changed"/>
+    </Panel>
+
+    <!-- The body: the stage in the middle of the dock, the properties panel on the right. -->
+    <DockArea x:Name="dock" Dock="Fill" StorageKey="kubuno:paintsharp:keyframePanels" ViewportColor="#2b2b30">
+      <DockPanel Title="{Res props_title}" Side="Right" Group="props">
+        <PropertiesPanel x:Name="properties" AccessibleName="{Res acc_props}" OnPropertyEdited="property_edited"/>
+      </DockPanel>
+      <Panel x:Name="canvas_host">
+        <StageCanvas x:Name="stage" AccessibleName="{Res acc_stage}" Dock="Fill" OnChanged="stage_changed"/>
+      </Panel>
+    </DockArea>
+  </Panel>
 </Panel>

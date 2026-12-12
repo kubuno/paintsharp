@@ -3,6 +3,8 @@
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
+pub use crate::layer::{Easing, Extra, Key, Layer, Prop, Properties};
+
 /// The composition settings (`AnimationComposition` of `web/src/api.ts`; the server's default is 720 x 480,
 /// 24 fps, 120 frames, `#1a1a2e`).
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -61,11 +63,15 @@ pub struct KeyframeSummary {
 /// The animation data of the `.kbanm` file (`PUT /animations/:id/data` sends exactly this).
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
 pub struct AnimData {
-    /// Layers with their animated properties (`staticValue` + `keyframes[]`), kept opaque.
+    /// The layers, topmost first (the web's `AnimLayer[]`).
     #[serde(default)]
-    pub layers: Vec<Value>,
+    pub layers: Vec<Layer>,
+    /// Skeleton data, kept opaque (not edited by the desktop yet).
     #[serde(default)]
     pub bones: Vec<Value>,
+    /// Any other field of the file, preserved.
+    #[serde(flatten)]
+    pub extra: Extra,
 }
 
 /// `GET /animations/:id`: the row plus the file's animation data and assets.
@@ -81,6 +87,9 @@ pub struct Keyframe {
     pub anim_data: AnimData,
     #[serde(default)]
     pub assets: Vec<Value>,
+    /// Any other field of the server's answer, preserved.
+    #[serde(flatten)]
+    pub extra: Extra,
 }
 
 /// `POST /animations`: the composition is optional (the server fills the defaults and a demo layer).

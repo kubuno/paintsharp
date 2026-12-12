@@ -1,0 +1,42 @@
+<!--
+  The properties of the selected layer, like the web editor's panel (Panels.tsx, PropertiesPanel): its name,
+  position, rotation, scale and opacity at the playhead (a keyframe is written when the property is animated
+  or auto-key is on), its fill colour, and what is specific to its kind - the size and corner radius of a
+  shape, the text and font size of a text. PropertiesPanel raises PropertyEdited with what the user changed.
+-->
+<UserControl xmlns="https://kubuno.com/views" xmlns:x="https://kubuno.com/views/x" xmlns:d="https://kubuno.com/views/design" x:Class="PropertiesPanel" DesignWidth="290" DesignHeight="560">
+  <Label x:Name="none_label" Text="{Res props_none}" ForeColor="TextTertiary" TextAlign="TopLeft" Overflow="Wrap" X="12" Y="12" Width="266" Height="60" Anchor="Top, Left, Right" Visible="{Binding NoLayer}"/>
+  <Panel x:Name="fields" Dock="Fill" Visible="{Binding HasLayer}">
+    <Label Text="{Res prop_name}" ForeColor="TextSecondary" TextAlign="MiddleLeft" X="12" Y="10" Width="96" Height="30"/>
+    <TextField x:Name="name_box" Text="{Binding LayerName, Mode=TwoWay}" X="112" Y="10" Width="166" Height="30" Anchor="Top, Left, Right" OnTextChanged="name_changed"/>
+
+    <Label Text="{Res prop_position_x}" ForeColor="TextSecondary" TextAlign="MiddleLeft" X="12" Y="52" Width="96" Height="30"/>
+    <NumericField x:Name="pos_x_box" Value="{Binding PosX, Mode=TwoWay}" Minimum="-20000" Maximum="20000" Increment="1" DecimalPlaces="1" X="112" Y="52" Width="166" Height="30" Anchor="Top, Left, Right" OnValueChanged="pos_x_changed"/>
+    <Label Text="{Res prop_position_y}" ForeColor="TextSecondary" TextAlign="MiddleLeft" X="12" Y="88" Width="96" Height="30"/>
+    <NumericField x:Name="pos_y_box" Value="{Binding PosY, Mode=TwoWay}" Minimum="-20000" Maximum="20000" Increment="1" DecimalPlaces="1" X="112" Y="88" Width="166" Height="30" Anchor="Top, Left, Right" OnValueChanged="pos_y_changed"/>
+    <Label Text="{Res prop_rotation}" ForeColor="TextSecondary" TextAlign="MiddleLeft" X="12" Y="124" Width="96" Height="30"/>
+    <NumericField x:Name="rotation_box" Value="{Binding Rotation, Mode=TwoWay}" Minimum="-3600" Maximum="3600" Increment="1" DecimalPlaces="1" X="112" Y="124" Width="166" Height="30" Anchor="Top, Left, Right" OnValueChanged="rotation_changed"/>
+    <Label Text="{Res prop_scale_x}" ForeColor="TextSecondary" TextAlign="MiddleLeft" X="12" Y="160" Width="96" Height="30"/>
+    <NumericField x:Name="scale_x_box" Value="{Binding ScaleX, Mode=TwoWay}" Minimum="0.01" Maximum="100" Increment="0.05" DecimalPlaces="2" X="112" Y="160" Width="166" Height="30" Anchor="Top, Left, Right" OnValueChanged="scale_x_changed"/>
+    <Label Text="{Res prop_scale_y}" ForeColor="TextSecondary" TextAlign="MiddleLeft" X="12" Y="196" Width="96" Height="30"/>
+    <NumericField x:Name="scale_y_box" Value="{Binding ScaleY, Mode=TwoWay}" Minimum="0.01" Maximum="100" Increment="0.05" DecimalPlaces="2" X="112" Y="196" Width="166" Height="30" Anchor="Top, Left, Right" OnValueChanged="scale_y_changed"/>
+    <Label Text="{Res prop_opacity}" ForeColor="TextSecondary" TextAlign="MiddleLeft" X="12" Y="232" Width="96" Height="30"/>
+    <NumericField x:Name="opacity_box" Value="{Binding Opacity, Mode=TwoWay}" Minimum="0" Maximum="100" Increment="1" DecimalPlaces="0" X="112" Y="232" Width="166" Height="30" Anchor="Top, Left, Right" OnValueChanged="opacity_changed"/>
+    <Label Text="{Res prop_fill}" ForeColor="TextSecondary" TextAlign="MiddleLeft" X="12" Y="274" Width="96" Height="30" Visible="{Binding HasFill}"/>
+    <ColorField x:Name="fill_box" Color="{Binding FillColor, Mode=TwoWay}" X="112" Y="274" Width="40" Height="30" Visible="{Binding HasFill}" OnValueChanged="fill_changed"/>
+
+    <Label Text="{Res prop_width}" ForeColor="TextSecondary" TextAlign="MiddleLeft" X="12" Y="316" Width="96" Height="30" Visible="{Binding IsBox}"/>
+    <NumericField x:Name="width_box" Value="{Binding BoxWidth, Mode=TwoWay}" Minimum="1" Maximum="20000" Increment="1" DecimalPlaces="0" X="112" Y="316" Width="166" Height="30" Anchor="Top, Left, Right" Visible="{Binding IsBox}" OnValueChanged="width_changed"/>
+    <Label Text="{Res prop_height}" ForeColor="TextSecondary" TextAlign="MiddleLeft" X="12" Y="352" Width="96" Height="30" Visible="{Binding IsBox}"/>
+    <NumericField x:Name="height_box" Value="{Binding BoxHeight, Mode=TwoWay}" Minimum="1" Maximum="20000" Increment="1" DecimalPlaces="0" X="112" Y="352" Width="166" Height="30" Anchor="Top, Left, Right" Visible="{Binding IsBox}" OnValueChanged="height_changed"/>
+    <Label Text="{Res prop_radius}" ForeColor="TextSecondary" TextAlign="MiddleLeft" X="12" Y="388" Width="96" Height="30" Visible="{Binding IsRect}"/>
+    <NumericField x:Name="radius_box" Value="{Binding Radius, Mode=TwoWay}" Minimum="0" Maximum="2000" Increment="1" DecimalPlaces="0" X="112" Y="388" Width="166" Height="30" Anchor="Top, Left, Right" Visible="{Binding IsRect}" OnValueChanged="radius_changed"/>
+
+    <Label Text="{Res prop_content}" ForeColor="TextSecondary" TextAlign="MiddleLeft" X="12" Y="316" Width="96" Height="30" Visible="{Binding IsText}"/>
+    <TextField x:Name="content_box" Text="{Binding Content, Mode=TwoWay}" X="112" Y="316" Width="166" Height="30" Anchor="Top, Left, Right" Visible="{Binding IsText}" OnTextChanged="content_changed"/>
+    <Label Text="{Res prop_font_size}" ForeColor="TextSecondary" TextAlign="MiddleLeft" X="12" Y="352" Width="96" Height="30" Visible="{Binding IsText}"/>
+    <NumericField x:Name="font_size_box" Value="{Binding FontSize, Mode=TwoWay}" Minimum="1" Maximum="1000" Increment="1" DecimalPlaces="0" X="112" Y="352" Width="166" Height="30" Anchor="Top, Left, Right" Visible="{Binding IsText}" OnValueChanged="font_size_changed"/>
+
+    <Label x:Name="keys_label" Text="{Binding KeysInfo}" d:Text="2 keyframes selected" ForeColor="TextSecondary" TextAlign="TopLeft" Overflow="Wrap" X="12" Y="436" Width="266" Height="40" Anchor="Top, Left, Right"/>
+  </Panel>
+</UserControl>
