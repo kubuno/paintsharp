@@ -26,7 +26,7 @@
 // history (the `.kblay` `command_history` field, reserved) and for future
 // collaboration.
 
-import { uid } from '../../../uid.ts'
+import { uid } from '../../../shared/uid.ts'
 import type { Layer, LayerId, LayerPatch, LayerPath, RectI } from '../types.ts'
 import { insertAtPath, removeAtPath, replaceAtPath, updateLayer } from './tree.ts'
 

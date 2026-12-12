@@ -16,7 +16,7 @@
 //   L.locked / L.mask           clip       internal clipboard non-empty
 //   nLeaves  leaf layer count   embedded   editor embedded in another module
 //   nDocs / nSelectedLayers / nVisible / nHidden / nGuides / zoom …
-import { FILTER_GROUPS } from '../../layerFilters'
+import { FILTER_GROUPS } from '../layerFilters'
 import { SEP, type MenuBarSpec, type MenuSpec } from './commandRegistry'
 
 /* ------------------------------------------------------------ providers ---- */

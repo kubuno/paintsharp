@@ -4,7 +4,7 @@
 // HTTP on a non-localhost origin), which is a supported Kubuno deployment. The
 // shared `uid()` helper falls back to `crypto.getRandomValues`.
 
-import { uid } from '../../../uid.ts'
+import { uid } from '../../../shared/uid.ts'
 import type { LayerId } from '../types.ts'
 
 /** Mint a fresh, never-reused layer identifier. */

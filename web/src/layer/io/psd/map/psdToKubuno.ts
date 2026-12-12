@@ -9,7 +9,7 @@
  * Kubuno is AGPLv3.
  */
 import type { LayerStructureItem } from '../../../../api.ts'
-import { uid } from '../../../../uid.ts'
+import { uid } from '../../../../shared/uid.ts'
 import { PSD_COLOR_TAGS } from '../constants.ts'
 import { CHANNEL_ID } from '../constants.ts'
 import { channelsToRgba8 } from '../color/convert.ts'

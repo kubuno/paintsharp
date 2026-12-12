@@ -4,7 +4,7 @@
 // fields to guess at, which is what makes the round-trip test in `../schema/`
 // meaningful and what keeps the renderer free of `?? default` noise.
 
-import { uid } from '../../../uid.ts'
+import { uid } from '../../../shared/uid.ts'
 import { newLayerId } from './ids.ts'
 import {
   MAT_IDENTITY,

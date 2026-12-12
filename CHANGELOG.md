@@ -9,6 +9,9 @@ number at release time, and CI publishes that section as the GitHub Release note
 
 ## [Unreleased]
 
+### Changed
+- The web editors' source code is organised by editor (layer, apex, vertex, keyframe, motion, pdfwriter, fonteditor, shell) and the largest editor pages are split into smaller modules, in preparation for the native desktop apps. Nothing changes for users.
+
 ## [0.1.10] - 2026-12-10
 
 ### Fixed

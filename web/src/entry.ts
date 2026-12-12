@@ -20,11 +20,11 @@ import VertexLogo from './VertexLogo'
 import KeyframeLogo from './KeyframeLogo'
 import PdfWriterLogo from './PdfWriterLogo'
 import FontEditorLogo from './FontEditorLogo'
-import { paintsharpNewActionItems } from './PaintsharpNewActions'
-import PaintsharpSidebarBody from './PaintsharpSidebarBody'
-import PaintsharpPdfOpenWithAction, { isPdfFile } from './PaintsharpPdfOpenWithAction'
+import { paintsharpNewActionItems } from './shell/PaintsharpNewActions'
+import PaintsharpSidebarBody from './shell/PaintsharpSidebarBody'
+import PaintsharpPdfOpenWithAction, { isPdfFile } from './shell/PaintsharpPdfOpenWithAction'
 import { registerDataCardRenderer } from './kubunoData'
-import { ApexVectorsCard, renderVectorsStatic } from './ApexVectorsCard'
+import { ApexVectorsCard, renderVectorsStatic } from './apex/ApexVectorsCard'
 
 export const sdkVersion = SDK_VERSION
 
@@ -47,7 +47,7 @@ export function register() {
       const isSvg = /\.svg$/i.test(f.name) || f.mime_type === 'image/svg+xml'
       if (isSvg) {
         // Plain SVG: imported client-side into a new Apex project.
-        import('./apexSvgIO').then(({ openSvgAsApex }) => openSvgAsApex(f).then(id => nav(`/paintsharp/apex/${id}`)).catch(() => {}))
+        import('./apex/apexSvgIO').then(({ openSvgAsApex }) => openSvgAsApex(f).then(id => nav(`/paintsharp/apex/${id}`)).catch(() => {}))
       } else {
         import('./api').then(({ apexApi }) => apexApi.openByFile(f.id).then(({ id }) => nav(`/paintsharp/apex/${id}`)).catch(() => {}))
       }
@@ -60,7 +60,7 @@ export function register() {
       const isRaster = f.mime_type.startsWith('image/') && f.mime_type !== 'image/svg+xml'
       if (isRaster) {
         // Plain image: imported client-side into a new Layer document.
-        import('./layerImageIO').then(({ openImageAsLayer }) => openImageAsLayer(f).then(id => nav(`/paintsharp/layer/${id}`)).catch(() => {}))
+        import('./layer/layerImageIO').then(({ openImageAsLayer }) => openImageAsLayer(f).then(id => nav(`/paintsharp/layer/${id}`)).catch(() => {}))
       } else {
         import('./api').then(({ layerApi }) => layerApi.openByFile(f.id).then(({ id }) => nav(`/paintsharp/layer/${id}`)).catch(() => {}))
       }
@@ -87,7 +87,7 @@ export function register() {
         import('./api').then(({ fontApi }) => fontApi.openByFile(f.id).then(({ id }) => nav(`/paintsharp/fonteditor/${id}`)).catch(() => {}))
       } else {
         // Standard font file: import it into a new FontEditor project.
-        import('./fontFormats').then(({ openFontFileAsProject }) =>
+        import('./fonteditor/fontFormats').then(({ openFontFileAsProject }) =>
           openFontFileAsProject(f).then(id => nav(`/paintsharp/fonteditor/${id}`)).catch(() => {}))
       }
     } })
@@ -151,22 +151,22 @@ export function register() {
   })
 
   // Routes
-  const PaintsharpApp         = lazy(() => import('./PaintsharpApp'))
-  const VertexScenesApp       = lazy(() => import('./PaintsharpApp').then(m => ({ default: m.VertexScenesApp })))
-  const LayerApp              = lazy(() => import('./PaintsharpApp').then(m => ({ default: m.LayerApp })))
-  const ApexApp               = lazy(() => import('./PaintsharpApp').then(m => ({ default: m.ApexApp })))
-  const MotionApp             = lazy(() => import('./PaintsharpApp').then(m => ({ default: m.MotionApp })))
-  const KeyframeApp           = lazy(() => import('./PaintsharpApp').then(m => ({ default: m.KeyframeApp })))
-  const PdfWriterListApp      = lazy(() => import('./PaintsharpApp').then(m => ({ default: m.PdfWriterListApp })))
-  const FontApp               = lazy(() => import('./PaintsharpApp').then(m => ({ default: m.FontApp })))
-  const VertexEditorPage      = lazy(() => import('./VertexEditorPage'))
-  const ApexEditorPage        = lazy(() => import('./ApexEditorPage'))
-  const LayerEditorPage       = lazy(() => import('./LayerEditorPage'))
-  const KeyframeEditorPage    = lazy(() => import('./KeyframeEditorPage'))
-  const MotionEditorPage      = lazy(() => import('./MotionEditorPage'))
-  const PdfWriterEditorPage   = lazy(() => import('./PdfWriterEditorPage'))
-  const FontEditorPage        = lazy(() => import('./FontEditorPage'))
-  const PaintsharpSettingsPage = lazy(() => import('./PaintsharpSettingsPage'))
+  const PaintsharpApp         = lazy(() => import('./shell/PaintsharpApp'))
+  const VertexScenesApp       = lazy(() => import('./shell/PaintsharpApp').then(m => ({ default: m.VertexScenesApp })))
+  const LayerApp              = lazy(() => import('./shell/PaintsharpApp').then(m => ({ default: m.LayerApp })))
+  const ApexApp               = lazy(() => import('./shell/PaintsharpApp').then(m => ({ default: m.ApexApp })))
+  const MotionApp             = lazy(() => import('./shell/PaintsharpApp').then(m => ({ default: m.MotionApp })))
+  const KeyframeApp           = lazy(() => import('./shell/PaintsharpApp').then(m => ({ default: m.KeyframeApp })))
+  const PdfWriterListApp      = lazy(() => import('./shell/PaintsharpApp').then(m => ({ default: m.PdfWriterListApp })))
+  const FontApp               = lazy(() => import('./shell/PaintsharpApp').then(m => ({ default: m.FontApp })))
+  const VertexEditorPage      = lazy(() => import('./vertex/VertexEditorPage'))
+  const ApexEditorPage        = lazy(() => import('./apex/ApexEditorPage'))
+  const LayerEditorPage       = lazy(() => import('./layer/LayerEditorPage'))
+  const KeyframeEditorPage    = lazy(() => import('./keyframe/KeyframeEditorPage'))
+  const MotionEditorPage      = lazy(() => import('./motion/MotionEditorPage'))
+  const PdfWriterEditorPage   = lazy(() => import('./pdfwriter/PdfWriterEditorPage'))
+  const FontEditorPage        = lazy(() => import('./fonteditor/FontEditorPage'))
+  const PaintsharpSettingsPage = lazy(() => import('./shell/PaintsharpSettingsPage'))
 
   RouteRegistry.register('paintsharp',                   PaintsharpApp)
   RouteRegistry.register('paintsharp/vertex',            VertexScenesApp)
