@@ -1,0 +1,20 @@
+<!--
+  The Kerning panel (the web's KerningPanel): the pairs of the font, and a form to add or change one (left
+  character, right character, value) or delete the selected pair. KerningPanel (kerning_panel.rs) shows the
+  pairs the window gives it and raises the actions.
+-->
+<UserControl xmlns="https://kubuno.com/views" xmlns:x="https://kubuno.com/views/x" xmlns:d="https://kubuno.com/views/design" x:Class="KerningPanel" DesignWidth="260" DesignHeight="300">
+  <Stack Direction="TopDown" Gap="6" Padding="12" X="0" Y="0" Width="260" Height="300" Anchor="Top, Bottom, Left, Right">
+    <Stack Direction="LeftToRight" Gap="6" CrossAlign="Center" Height="28">
+      <TextField x:Name="left_field" Text="{Binding LeftText}" Placeholder="{Res kern_left}" AccessibleName="{Res kern_left}" Width="52" Height="28" OnTextChanged="left_changed"/>
+      <TextField x:Name="right_field" Text="{Binding RightText}" Placeholder="{Res kern_right}" AccessibleName="{Res kern_right}" Width="52" Height="28" OnTextChanged="right_changed"/>
+      <NumericField x:Name="value_field" Minimum="-2000" Maximum="2000" Increment="5" DecimalPlaces="0" Value="{Binding PairValue}" AccessibleName="{Res kern_value}" Width="84" Height="28" OnValueChanged="value_changed"/>
+    </Stack>
+    <Stack Direction="LeftToRight" Gap="6" CrossAlign="Center" Height="30">
+      <Button x:Name="set_button" Text="{Res kern_set}" Icon="Plus" Variant="Secondary" Size="Sm" Enabled="{Binding CanSet}" Width="112" Height="30" OnClick="set_click"/>
+      <Button x:Name="delete_button" Text="{Res kern_delete}" Icon="Trash2" Variant="Danger" Size="Sm" Enabled="{Binding HasSelection}" Width="112" Height="30" OnClick="delete_click"/>
+    </Stack>
+    <Label Text="{Binding CountText}" Role="Caption" ForeColor="TextTertiary" Height="18"/>
+    <ListBox x:Name="pairs_list" ItemsSource="{Binding Pairs}" SelectedIndex="{Binding PairIndex, Mode=TwoWay}" SelectionMode="One" AccessibleName="{Res kern_list}" Height="170" OnSelectionChanged="pair_selected"/>
+  </Stack>
+</UserControl>

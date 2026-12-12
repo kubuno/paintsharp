@@ -1,0 +1,13 @@
+<!--
+  The Preview panel's controls (the web's PreviewPanel): the sample text and the size slider. The text is drawn by
+  the PreviewCanvas the window puts under this control.
+-->
+<UserControl xmlns="https://kubuno.com/views" xmlns:x="https://kubuno.com/views/x" xmlns:d="https://kubuno.com/views/design" x:Class="PreviewPanel" DesignWidth="260" DesignHeight="96">
+  <Stack Direction="TopDown" Gap="6" Padding="12" X="0" Y="0" Width="260" Height="96" Anchor="Top, Left, Right">
+    <TextField x:Name="sample_field" Text="{Binding Sample}" Placeholder="{Res prev_placeholder}" AccessibleName="{Res prev_sample}" Height="28" OnTextChanged="sample_changed"/>
+    <Stack Direction="LeftToRight" Gap="8" CrossAlign="Center" Height="24">
+      <Label Text="{Binding SizeText}" Role="Caption" ForeColor="TextSecondary" Width="56" Height="24"/>
+      <Slider x:Name="size_slider" Minimum="12" Maximum="200" Value="{Binding PreviewSize}" AccessibleName="{Res prev_size}" Width="170" Height="20" OnValueChanged="size_changed"/>
+    </Stack>
+  </Stack>
+</UserControl>

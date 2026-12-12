@@ -27,6 +27,12 @@ kubuno-desktop = { workspace = true }
 kubuno-desktop-shell-controls.workspace = true
 kubuno-desktop-header-data.workspace    = true
 kubuno-desktop-sync.workspace           = true
+# The editing engine (the session, the renderer's `Surface`, the TrueType writer) shared with every client.
+kubuno-paintsharp-fonteditor-core.workspace = true
+serde_json.workspace = true
+# The Canvas v2 vocabulary (`gfx`: paths, brushes, pens) the owner-drawn controls paint with. The same git tag
+# as the framework: one copy in the build.
+kubuno-drive-desktop-app-controls = { git = "https://github.com/kubuno/core", tag = "desktop-v0.1.15-alpha" }
 
 [build-dependencies]
 embed-manifest = "1.4"

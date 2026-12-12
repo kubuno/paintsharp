@@ -1,0 +1,54 @@
+<!--
+  The Properties panel (the web's InfoPanel and the glyph metrics of the editor): the open glyph's advance width
+  and side bearings, then the font's names and metrics (family, style, units per em, ascender, descender, cap
+  height, x height). InspectorPanel (inspector_panel.rs) shows the values the window gives it and raises the edits.
+-->
+<UserControl xmlns="https://kubuno.com/views" xmlns:x="https://kubuno.com/views/x" xmlns:d="https://kubuno.com/views/design" x:Class="InspectorPanel" DesignWidth="260" DesignHeight="560">
+  <ScrollArea X="0" Y="0" Width="260" Height="560" Anchor="Top, Bottom, Left, Right">
+    <Stack Direction="TopDown" Gap="8" Padding="12">
+      <Label Text="{Binding GlyphLabel}" d:Text="A  U+0041" Role="Title" TextAlign="MiddleLeft" Height="26"/>
+      <Stack Direction="LeftToRight" Gap="8" CrossAlign="Center" Height="28">
+        <Label Text="{Res insp_advance}" Role="Caption" ForeColor="TextSecondary" Width="112" Height="28"/>
+        <NumericField x:Name="advance_field" Minimum="0" Maximum="4000" Increment="10" DecimalPlaces="0" Value="{Binding Advance}" Enabled="{Binding HasGlyph}" AccessibleName="{Res insp_advance}" Width="110" Height="28" OnValueChanged="advance_changed"/>
+      </Stack>
+      <Stack Direction="LeftToRight" Gap="8" CrossAlign="Center" Height="28">
+        <Label Text="{Res insp_lsb}" Role="Caption" ForeColor="TextSecondary" Width="112" Height="28"/>
+        <NumericField x:Name="lsb_field" Minimum="-2000" Maximum="4000" Increment="10" DecimalPlaces="0" Value="{Binding Lsb}" Enabled="{Binding HasOutline}" AccessibleName="{Res insp_lsb}" Width="110" Height="28" OnValueChanged="lsb_changed"/>
+      </Stack>
+      <Stack Direction="LeftToRight" Gap="8" CrossAlign="Center" Height="28">
+        <Label Text="{Res insp_rsb}" Role="Caption" ForeColor="TextSecondary" Width="112" Height="28"/>
+        <NumericField x:Name="rsb_field" Minimum="-2000" Maximum="4000" Increment="10" DecimalPlaces="0" Value="{Binding Rsb}" Enabled="{Binding HasGlyph}" AccessibleName="{Res insp_rsb}" Width="110" Height="28" OnValueChanged="rsb_changed"/>
+      </Stack>
+      <Separator Height="1"/>
+      <Label Text="{Res insp_font}" Role="Caption" ForeColor="TextTertiary" Height="18"/>
+      <Stack Direction="TopDown" Gap="4">
+        <Label Text="{Res insp_family}" Role="Micro" ForeColor="TextTertiary" Height="14"/>
+        <TextField x:Name="family_field" Text="{Binding Family}" AccessibleName="{Res insp_family}" Height="28" OnTextChanged="family_changed"/>
+      </Stack>
+      <Stack Direction="TopDown" Gap="4">
+        <Label Text="{Res insp_style}" Role="Micro" ForeColor="TextTertiary" Height="14"/>
+        <TextField x:Name="style_field" Text="{Binding StyleName}" AccessibleName="{Res insp_style}" Height="28" OnTextChanged="style_changed"/>
+      </Stack>
+      <Stack Direction="LeftToRight" Gap="8" CrossAlign="Center" Height="28">
+        <Label Text="{Res insp_upem}" Role="Caption" ForeColor="TextSecondary" Width="112" Height="28"/>
+        <NumericField x:Name="upem_field" Minimum="16" Maximum="16384" Increment="50" DecimalPlaces="0" Value="{Binding Upem}" AccessibleName="{Res insp_upem}" Width="110" Height="28" OnValueChanged="upem_changed"/>
+      </Stack>
+      <Stack Direction="LeftToRight" Gap="8" CrossAlign="Center" Height="28">
+        <Label Text="{Res insp_ascender}" Role="Caption" ForeColor="TextSecondary" Width="112" Height="28"/>
+        <NumericField x:Name="ascender_field" Minimum="1" Maximum="16384" Increment="10" DecimalPlaces="0" Value="{Binding Ascender}" AccessibleName="{Res insp_ascender}" Width="110" Height="28" OnValueChanged="ascender_changed"/>
+      </Stack>
+      <Stack Direction="LeftToRight" Gap="8" CrossAlign="Center" Height="28">
+        <Label Text="{Res insp_descender}" Role="Caption" ForeColor="TextSecondary" Width="112" Height="28"/>
+        <NumericField x:Name="descender_field" Minimum="-16384" Maximum="-1" Increment="10" DecimalPlaces="0" Value="{Binding Descender}" AccessibleName="{Res insp_descender}" Width="110" Height="28" OnValueChanged="descender_changed"/>
+      </Stack>
+      <Stack Direction="LeftToRight" Gap="8" CrossAlign="Center" Height="28">
+        <Label Text="{Res insp_cap}" Role="Caption" ForeColor="TextSecondary" Width="112" Height="28"/>
+        <NumericField x:Name="cap_field" Minimum="1" Maximum="16384" Increment="10" DecimalPlaces="0" Value="{Binding CapHeight}" AccessibleName="{Res insp_cap}" Width="110" Height="28" OnValueChanged="cap_changed"/>
+      </Stack>
+      <Stack Direction="LeftToRight" Gap="8" CrossAlign="Center" Height="28">
+        <Label Text="{Res insp_xheight}" Role="Caption" ForeColor="TextSecondary" Width="112" Height="28"/>
+        <NumericField x:Name="xheight_field" Minimum="1" Maximum="16384" Increment="10" DecimalPlaces="0" Value="{Binding XHeight}" AccessibleName="{Res insp_xheight}" Width="110" Height="28" OnValueChanged="xheight_changed"/>
+      </Stack>
+    </Stack>
+  </ScrollArea>
+</UserControl>

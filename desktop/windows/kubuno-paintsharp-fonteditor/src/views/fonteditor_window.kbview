@@ -1,13 +1,13 @@
 <!--
-  Kubuno FontEditor's window, laid out like the web module's start page (ModuleHome): the tall 64-DIP title bar of
-  the Paintsharp editors with the waffle and the account menus, then the body. The body shows the account's
-  documents (DocumentsPage: the framework's StartPage, recent files and browser, with New) until one is opened,
-  then the editor area (EditorPage: an empty placeholder until the editing surface is ported). A right click on a
-  document opens Open / Rename / Move to trash.
+  Kubuno FontEditor's window, laid out like the web module (FontEditorPage.tsx): the tall 64-DIP title bar of the
+  Paintsharp editors with the waffle and the account menus, then the body. The body shows the account's documents
+  (DocumentsPage: the framework's StartPage) until a font is opened - from the account, or from a file with
+  `--file <path>` - then the editor: the ribbon (File, Home, View), the status bar with the zoom, and the dock
+  with the glyph grid on the left, the glyph canvas in the middle, and Properties, Preview and Kerning on the right.
 -->
-<Panel xmlns="https://kubuno.com/views" xmlns:x="https://kubuno.com/views/x" DesignWidth="1280" DesignHeight="760" Title="{Binding WindowTitle}" Icon="{Res app_icon}" ShowIcon="false"
+<Panel xmlns="https://kubuno.com/views" xmlns:x="https://kubuno.com/views/x" DesignWidth="1440" DesignHeight="860" Title="{Binding WindowTitle}" Icon="{Res app_icon}" ShowIcon="false"
        TitleBarStyle="Tall" ShowWaffle="true" ShowAccount="true"
-       OnLoad="fonteditor_window_load">
+       OnLoad="fonteditor_window_load" OnFormClosing="fonteditor_window_closing">
   <!-- A document's right-click menu (the start page's `menu` command). -->
   <Command x:Name="cmd_start_open" Label="{Res start_open}" SmallIcon="FolderOpen" OnExecute="start_open_execute"/>
   <Command x:Name="cmd_start_rename" Label="{Res start_rename}" SmallIcon="Pencil" OnExecute="start_rename_execute"/>
@@ -20,5 +20,141 @@
   </ContextMenu>
 
   <DocumentsPage x:Name="documents" Dock="Fill" Visible="{Binding ShowDocuments}" OnCommandRequested="documents_command"/>
-  <EditorPage x:Name="editor" Dock="Fill" Visible="{Binding ShowEditor}" OnBackRequested="editor_back"/>
+
+  <Panel x:Name="editor_host" Dock="Fill" Visible="{Binding ShowEditor}">
+  <!-- Tools (V A P N R E H Z on the canvas). -->
+  <Command x:Name="cmd_tool_select" Label="{Res tool_select}" SmallIcon="MousePointer2" IsCheckable="true" Checked="{Binding ToolSelect}" OnExecute="tool_select_execute"/>
+  <Command x:Name="cmd_tool_node" Label="{Res tool_node}" SmallIcon="MousePointer" IsCheckable="true" Checked="{Binding ToolNode}" OnExecute="tool_node_execute"/>
+  <Command x:Name="cmd_tool_pen" Label="{Res tool_pen}" SmallIcon="PenTool" IsCheckable="true" Checked="{Binding ToolPen}" OnExecute="tool_pen_execute"/>
+  <Command x:Name="cmd_tool_pencil" Label="{Res tool_pencil}" SmallIcon="Pencil" IsCheckable="true" Checked="{Binding ToolPencil}" OnExecute="tool_pencil_execute"/>
+  <Command x:Name="cmd_tool_rect" Label="{Res tool_rect}" SmallIcon="Square" IsCheckable="true" Checked="{Binding ToolRect}" OnExecute="tool_rect_execute"/>
+  <Command x:Name="cmd_tool_ellipse" Label="{Res tool_ellipse}" SmallIcon="Circle" IsCheckable="true" Checked="{Binding ToolEllipse}" OnExecute="tool_ellipse_execute"/>
+  <Command x:Name="cmd_tool_hand" Label="{Res tool_hand}" SmallIcon="Hand" IsCheckable="true" Checked="{Binding ToolHand}" OnExecute="tool_hand_execute"/>
+  <Command x:Name="cmd_tool_zoom" Label="{Res tool_zoom}" SmallIcon="ZoomIn" IsCheckable="true" Checked="{Binding ToolZoom}" OnExecute="tool_zoom_execute"/>
+  <!-- Editing. -->
+  <Command x:Name="cmd_undo" Label="{Res cmd_undo}" SmallIcon="Undo2" Shortcut="Ctrl+Z" Enabled="{Binding CanUndo}" OnExecute="undo_execute"/>
+  <Command x:Name="cmd_redo" Label="{Res cmd_redo}" SmallIcon="Redo2" Shortcut="Ctrl+Y" Enabled="{Binding CanRedo}" OnExecute="redo_execute"/>
+  <Command x:Name="cmd_delete" Label="{Res cmd_delete}" SmallIcon="Trash2" Enabled="{Binding HasSelection}" OnExecute="delete_execute"/>
+  <Command x:Name="cmd_select_all" Label="{Res cmd_select_all}" SmallIcon="BoxSelect" Enabled="{Binding HasGlyph}" OnExecute="select_all_execute"/>
+  <Command x:Name="cmd_copy" Label="{Res cmd_copy}" SmallIcon="Copy" Enabled="{Binding HasSelection}" OnExecute="copy_execute"/>
+  <Command x:Name="cmd_cut" Label="{Res cmd_cut}" SmallIcon="Scissors" Enabled="{Binding HasSelection}" OnExecute="cut_execute"/>
+  <Command x:Name="cmd_paste" Label="{Res cmd_paste}" SmallIcon="ClipboardPaste" Enabled="{Binding HasGlyph}" OnExecute="paste_execute"/>
+  <Command x:Name="cmd_duplicate" Label="{Res cmd_duplicate}" SmallIcon="CopyPlus" Enabled="{Binding HasSelection}" OnExecute="duplicate_execute"/>
+  <Command x:Name="cmd_redo_alt" Label="{Res cmd_redo}" Shortcut="Ctrl+Shift+Z" Enabled="{Binding CanRedo}" OnExecute="redo_execute"/>
+  <!-- Glyph. -->
+  <Command x:Name="cmd_flip_h" Label="{Res cmd_flip_h}" SmallIcon="FlipHorizontal2" Enabled="{Binding HasGlyph}" OnExecute="flip_h_execute"/>
+  <Command x:Name="cmd_flip_v" Label="{Res cmd_flip_v}" SmallIcon="FlipVertical2" Enabled="{Binding HasGlyph}" OnExecute="flip_v_execute"/>
+  <Command x:Name="cmd_reverse" Label="{Res cmd_reverse}" SmallIcon="ArrowLeftRight" Enabled="{Binding HasGlyph}" OnExecute="reverse_execute"/>
+  <Command x:Name="cmd_rot_cw" Label="{Res cmd_rot_cw}" SmallIcon="RotateCw" Enabled="{Binding HasGlyph}" OnExecute="rot_cw_execute"/>
+  <Command x:Name="cmd_rot_ccw" Label="{Res cmd_rot_ccw}" SmallIcon="RotateCcw" Enabled="{Binding HasGlyph}" OnExecute="rot_ccw_execute"/>
+  <Command x:Name="cmd_simplify" Label="{Res cmd_simplify}" SmallIcon="Minimize2" Enabled="{Binding HasGlyph}" OnExecute="simplify_execute"/>
+  <Command x:Name="cmd_smooth" Label="{Res cmd_smooth}" SmallIcon="Spline" Enabled="{Binding HasGlyph}" OnExecute="smooth_execute"/>
+  <Command x:Name="cmd_grow" Label="{Res cmd_grow}" SmallIcon="Plus" Enabled="{Binding HasGlyph}" OnExecute="grow_execute"/>
+  <Command x:Name="cmd_shrink" Label="{Res cmd_shrink}" SmallIcon="Minus" Enabled="{Binding HasGlyph}" OnExecute="shrink_execute"/>
+  <Command x:Name="cmd_clear" Label="{Res cmd_clear}" SmallIcon="Eraser" Enabled="{Binding HasGlyph}" OnExecute="clear_execute"/>
+  <!-- View. -->
+  <Command x:Name="cmd_zin" Label="{Res cmd_zin}" SmallIcon="ZoomIn" OnExecute="zin_execute"/>
+  <Command x:Name="cmd_zout" Label="{Res cmd_zout}" SmallIcon="ZoomOut" OnExecute="zout_execute"/>
+  <Command x:Name="cmd_zfit" Label="{Res cmd_zfit}" SmallIcon="Maximize2" OnExecute="zfit_execute"/>
+  <Command x:Name="cmd_fill" Label="{Res cmd_fill}" SmallIcon="PaintBucket" IsCheckable="true" Checked="{Binding ShowFill}" OnExecute="fill_execute"/>
+  <Command x:Name="cmd_grid" Label="{Res cmd_grid}" SmallIcon="Grid3x3" IsCheckable="true" Checked="{Binding ShowGrid}" OnExecute="grid_execute"/>
+  <Command x:Name="cmd_snap" Label="{Res cmd_snap}" SmallIcon="Magnet" IsCheckable="true" Checked="{Binding Snap}" OnExecute="snap_execute"/>
+  <!-- File. -->
+  <Command x:Name="cmd_save" Label="{Res cmd_save}" SmallIcon="Save" Shortcut="Ctrl+S" OnExecute="save_execute"/>
+  <Command x:Name="cmd_export" Label="{Res cmd_export}" SmallIcon="Download" OnExecute="export_execute"/>
+
+  <Ribbon x:Name="ribbon" Dock="Top" Tone="Documents" SelectedTab="{Binding ActiveRibbonTab}">
+    <RibbonQuickAccessToolbar>
+      <RibbonButton x:Name="qat_save" Command="cmd_save"/>
+      <RibbonButton x:Name="qat_undo" Command="cmd_undo"/>
+      <RibbonButton x:Name="qat_redo" Command="cmd_redo"/>
+    </RibbonQuickAccessToolbar>
+    <RibbonBackstage x:Name="backstage" Header="{Res tab_file}" KeyTip="F">
+      <BackstageButton x:Name="bs_save" Label="{Res cmd_save}" SmallIcon="Save" OnClick="save_execute"/>
+      <BackstageButton x:Name="bs_export" Label="{Res cmd_export}" SmallIcon="Download" OnClick="export_execute"/>
+      <BackstageSeparator/>
+      <BackstageButton x:Name="bs_close" Label="{Res bs_close}" SmallIcon="X" OnClick="bs_close_click"/>
+    </RibbonBackstage>
+    <RibbonTab x:Name="tab_home" Header="{Res tab_home}" KeyTip="H">
+      <RibbonGroup x:Name="grp_tools" Header="{Res grp_tools}">
+        <RibbonToggleButton Command="cmd_tool_select" Size="Large"/>
+        <RibbonToggleButton Command="cmd_tool_node"/>
+        <RibbonToggleButton Command="cmd_tool_pen"/>
+        <RibbonToggleButton Command="cmd_tool_pencil"/>
+        <RibbonToggleButton Command="cmd_tool_rect"/>
+        <RibbonToggleButton Command="cmd_tool_ellipse"/>
+        <RibbonToggleButton Command="cmd_tool_hand"/>
+        <RibbonToggleButton Command="cmd_tool_zoom"/>
+      </RibbonGroup>
+      <RibbonGroup x:Name="grp_edit" Header="{Res grp_edit}">
+        <RibbonButton Command="cmd_undo"/>
+        <RibbonButton Command="cmd_redo"/>
+        <RibbonButton Command="cmd_delete"/>
+        <RibbonButton Command="cmd_select_all"/>
+        <RibbonButton Command="cmd_copy"/>
+        <RibbonButton Command="cmd_cut"/>
+        <RibbonButton Command="cmd_paste"/>
+        <RibbonButton Command="cmd_duplicate"/>
+      </RibbonGroup>
+      <RibbonGroup x:Name="grp_glyph" Header="{Res grp_glyph}">
+        <RibbonButton Command="cmd_flip_h"/>
+        <RibbonButton Command="cmd_flip_v"/>
+        <RibbonButton Command="cmd_reverse"/>
+        <RibbonButton Command="cmd_rot_cw"/>
+        <RibbonButton Command="cmd_rot_ccw"/>
+        <RibbonButton Command="cmd_simplify"/>
+        <RibbonButton Command="cmd_smooth"/>
+        <RibbonButton Command="cmd_grow"/>
+        <RibbonButton Command="cmd_shrink"/>
+        <RibbonButton Command="cmd_clear"/>
+      </RibbonGroup>
+    </RibbonTab>
+    <RibbonTab x:Name="tab_view" Header="{Res tab_view}" KeyTip="W">
+      <RibbonGroup x:Name="grp_zoom" Header="{Res grp_zoom}">
+        <RibbonButton Command="cmd_zin" Size="Large"/>
+        <RibbonButton Command="cmd_zout"/>
+        <RibbonButton Command="cmd_zfit"/>
+      </RibbonGroup>
+      <RibbonGroup x:Name="grp_show" Header="{Res grp_show}">
+        <RibbonToggleButton Command="cmd_fill"/>
+        <RibbonToggleButton Command="cmd_grid"/>
+        <RibbonToggleButton Command="cmd_snap"/>
+      </RibbonGroup>
+    </RibbonTab>
+  </Ribbon>
+
+  <!-- The status bar: the open glyph, its contours, the selection and the saved state; the zoom on the right. -->
+  <Panel x:Name="status_band" Dock="Bottom" Height="28" BackColor="Surface1">
+    <Panel x:Name="status_rule" Dock="Top" Height="1" BackColor="Border"/>
+    <ZoomControl x:Name="status_zoom" AccessibleName="{Res acc_zoom}" Dock="Right" Width="230" Value="{Binding ZoomPercent}" OnValueChanged="status_zoom_changed" ZoomOutText="{Res zoom_out}" ZoomInText="{Res zoom_in}" ZoomResetText="{Res zoom_reset}" ZoomLabelText="{Res zoom_label}"/>
+    <StatusBar x:Name="status_bar" Dock="Fill">
+      <StatusLabel x:Name="status_glyph" Text="{Binding GlyphStatus}"/>
+      <StatusLabel x:Name="status_contours" Text="{Binding ContoursStatus}"/>
+      <StatusLabel x:Name="status_drawn" Text="{Binding DrawnStatus}"/>
+      <StatusLabel x:Name="status_state" Text="{Binding SaveStatus}"/>
+      <StatusLabel x:Name="status_spring" Spring="true"/>
+    </StatusBar>
+  </Panel>
+
+  <DockArea x:Name="dock" Dock="Fill" StorageKey="kubuno:paintsharp:fonteditorPanels" ViewportColor="#1e1e1e">
+    <DockPanel Title="{Res panel_glyphs}" Side="Left" Group="glyphs">
+      <GlyphGrid x:Name="grid" AccessibleName="{Res acc_grid}" Dock="Fill" OnGlyphChosen="grid_chosen"/>
+    </DockPanel>
+    <DockPanel Title="{Res panel_props}" Side="Right" Group="props">
+      <InspectorPanel x:Name="inspector" Dock="Fill" OnEdited="inspector_edited"/>
+    </DockPanel>
+    <DockPanel Title="{Res panel_preview}" Side="Right" Group="preview">
+      <Panel x:Name="preview_host">
+        <PreviewPanel x:Name="preview_panel" Dock="Top" Height="96" OnChanged="preview_changed"/>
+        <PreviewCanvas x:Name="preview_canvas" AccessibleName="{Res acc_preview}" Dock="Fill"/>
+      </Panel>
+    </DockPanel>
+    <DockPanel Title="{Res panel_kerning}" Side="Right" Group="kerning">
+      <KerningPanel x:Name="kerning" Dock="Fill" OnAction="kerning_action"/>
+    </DockPanel>
+    <Panel x:Name="canvas_host">
+      <GlyphCanvas x:Name="canvas" AccessibleName="{Res acc_canvas}" Dock="Fill" OnChanged="canvas_changed"/>
+    </Panel>
+  </DockArea>
+  </Panel>
 </Panel>

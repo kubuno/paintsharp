@@ -10,9 +10,11 @@
 //! app builds and runs anywhere with nothing registered ([`app::run`] with [`platform::Platform::portable`] and
 //! [`app::TextUi`]).
 //!
-//! The editing surface itself is not here yet: the native window opens a document and shows its description in
-//! an empty editor area (phase 2 fills it).
+//! The editing engine is `kubuno-paintsharp-fonteditor-core`; the window that drives it lives in
+//! `desktop/windows/kubuno-paintsharp-fonteditor`. [`local`] reads and writes a `.kbfnt` file on disk
+//! (`--file <path>`), so the editor can run without a signed-in Kubuno Desktop shell.
 
 pub mod app;
 pub mod library;
+pub mod local;
 pub mod platform;
