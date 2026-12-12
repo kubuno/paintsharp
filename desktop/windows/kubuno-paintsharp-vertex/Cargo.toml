@@ -1,13 +1,14 @@
 [package]
 name        = "kubuno-paintsharp-vertex"
-description = "Vertex's window, Windows library of the entry point: the .kbview start window (the account's documents with New / Open / Rename / Delete) and the empty editor area, the user controls, the resources, over the Kubuno desktop framework"
+description = "Vertex's window, Windows library of the entry point: the .kbview window (the account's documents with New / Open / Rename / Delete, then the 3D editor: viewport, tools, scene tree, properties), the user controls, the resources, over the Kubuno desktop framework"
 version.workspace    = true
 edition.workspace    = true
 license.workspace    = true
 repository.workspace = true
 
 # The library holds everything the Visual Studio designer must link to render the views: the main window
-# (`VertexWindow`) and its user controls (`DocumentsPage`, `EditorPage`).
+# (`VertexWindow`), its user controls (`DocumentsPage`, `PropertiesPage`, `BackstageInfo`) and its custom-drawn controls
+# (`SceneViewport`, `SceneTree`).
 [lib]
 name = "kubuno_paintsharp_vertex"
 path = "src/lib.rs"
@@ -19,6 +20,11 @@ path = "src/main.rs"
 [dependencies]
 # The portable app: the launch options, the document library, the platform extension points.
 kubuno-paintsharp-vertex-common.workspace = true
+# The 3D engine the window drives: the scene model, the editor (operations, undo), the camera and the software
+# renderer (common/vertex-core).
+kubuno-paintsharp-vertex-core.workspace = true
+# The pixel buffer type the viewport hands the canvas (`draw_image`); the same tag as every framework crate.
+kubuno-desktop-gfx = { git = "https://github.com/kubuno/core", tag = "desktop-v0.1.15-alpha" }
 # The Kubuno desktop programming model (Application::run, #[kubuno_desktop::view], user controls, resources): it
 # re-exports kubuno-desktop-views, kubuno-desktop-controls and kubuno-desktop-ui. Written `= { workspace = true }`,
 # not `.workspace = true`: the views macros read this manifest to find the facade.

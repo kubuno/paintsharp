@@ -1,0 +1,16 @@
+<!--
+  The File backstage's « Information » page: the scene's title, where it is stored and what it holds.
+-->
+<UserControl xmlns="https://kubuno.com/views" xmlns:x="https://kubuno.com/views/x" xmlns:d="https://kubuno.com/views/design" x:Class="BackstageInfo" DesignWidth="760" DesignHeight="400">
+  <Label x:Name="heading" Text="{Res bs_info}" Role="Title" TextAlign="MiddleLeft" X="0" Y="4" Width="728" Height="32" Anchor="Top, Left, Right"/>
+  <Label x:Name="title_key" Text="{Res info_title}" ForeColor="TextSecondary" TextAlign="MiddleLeft" X="0" Y="56" Width="160" Height="22"/>
+  <Label x:Name="title_value" Text="{Binding SceneTitle}" d:Text="Room" TextAlign="MiddleLeft" X="170" Y="56" Width="558" Height="22" Anchor="Top, Left, Right"/>
+  <Label x:Name="where_key" Text="{Res info_location}" ForeColor="TextSecondary" TextAlign="MiddleLeft" X="0" Y="86" Width="160" Height="22"/>
+  <Label x:Name="where_value" Text="{Binding Location}" d:Text="Kubuno account" TextAlign="MiddleLeft" X="170" Y="86" Width="558" Height="22" Anchor="Top, Left, Right"/>
+  <Label x:Name="objects_key" Text="{Res info_objects}" ForeColor="TextSecondary" TextAlign="MiddleLeft" X="0" Y="116" Width="160" Height="22"/>
+  <Label x:Name="objects_value" Text="{Binding Objects}" d:Text="3" TextAlign="MiddleLeft" X="170" Y="116" Width="558" Height="22" Anchor="Top, Left, Right"/>
+  <Label x:Name="vertices_key" Text="{Res info_vertices}" ForeColor="TextSecondary" TextAlign="MiddleLeft" X="0" Y="146" Width="160" Height="22"/>
+  <Label x:Name="vertices_value" Text="{Binding Vertices}" d:Text="1 014" TextAlign="MiddleLeft" X="170" Y="146" Width="558" Height="22" Anchor="Top, Left, Right"/>
+  <Label x:Name="faces_key" Text="{Res info_faces}" ForeColor="TextSecondary" TextAlign="MiddleLeft" X="0" Y="176" Width="160" Height="22"/>
+  <Label x:Name="faces_value" Text="{Binding Faces}" d:Text="1 728" TextAlign="MiddleLeft" X="170" Y="176" Width="558" Height="22" Anchor="Top, Left, Right"/>
+</UserControl>

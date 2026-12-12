@@ -9,7 +9,7 @@ repository  = "https://github.com/kubuno/paintsharp"
 # Platform-neutral on purpose: it must keep building for `wasm32-unknown-unknown`, Linux and macOS. Never add a
 # UI, Windows or C dependency here.
 [dependencies]
-serde = { version = "1", features = ["derive"] }
+serde = { version = "1", features = ["derive", "rc"] }
 # `float_roundtrip` parses every number to the exact double its text names, so a value written back is
 # byte-identical to what the server stored.
 serde_json = { version = "1", features = ["float_roundtrip"] }

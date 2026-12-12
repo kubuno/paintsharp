@@ -10,9 +10,11 @@
 //! app builds and runs anywhere with nothing registered ([`app::run`] with [`platform::Platform::portable`] and
 //! [`app::TextUi`]).
 //!
-//! The editing surface itself is not here yet: the native window opens a document and shows its description in
-//! an empty editor area (phase 2 fills it).
+//! A scene opens from the account (`--doc <id>`, [`library::open`] / [`library::save`]) or from a local `.kbscn`
+//! file (`--file <path>`, [`local`]): the same storage format as the web editor either way.
 
 pub mod app;
 pub mod library;
+pub mod local;
 pub mod platform;
+pub mod props;

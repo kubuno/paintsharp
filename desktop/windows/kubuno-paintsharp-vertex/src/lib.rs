@@ -5,18 +5,25 @@
 //! The library holds everything the Visual Studio designer links to render the views:
 //!
 //! - `views/` - the window (`vertex_window`): the shell's title bar (waffle and account), the start page of the
-//!   account's documents while none is open, then the editor area of the open one;
+//!   account's documents while none is open, then the editor of the open one (ribbon, tool column, the 3D
+//!   viewport, the scene tree and properties panels, the status bar);
 //! - `pages/` - the user controls: [`DocumentsPage`] (the framework's `<StartPage>` over the account's documents:
-//!   recent files, browser, New / Open / Rename / Delete) and [`EditorPage`] (the empty editor area, a
-//!   placeholder until the editing surface is ported);
+//!   recent files, browser, New / Open / Rename / Delete), [`PropertiesPage`] (the active object's properties)
+//!   and [`BackstageInfo`] (the File backstage's Information page);
+//! - `controls/` - the custom-drawn controls: [`SceneViewport`] (the 3D view, painted by the portable software
+//!   renderer of `kubuno-paintsharp-vertex-core`) and [`SceneTree`] (the outliner);
 //! - `resources/` - the strings (`resources.kbres`, `resources.fr.kbres`) and the application icon.
 
+pub mod controls;
 pub mod pages;
 pub mod platform;
 pub mod views;
 mod windows_ui;
+pub use controls::scene_tree::SceneTree;
+pub use controls::viewport::SceneViewport;
+pub use pages::backstage_info::BackstageInfo;
 pub use pages::documents_page::{DocumentsPage, DocumentsPageStatus};
-pub use pages::editor_page::EditorPage;
+pub use pages::properties_page::PropertiesPage;
 pub use views::vertex_window::{Options, VertexWindow};
 pub use windows_ui::WindowsUi;
 

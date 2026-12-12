@@ -1,13 +1,14 @@
 <!--
-  Kubuno Vertex's window, laid out like the web module's start page (ModuleHome): the tall 64-DIP title bar of
-  the Paintsharp editors with the waffle and the account menus, then the body. The body shows the account's
-  documents (DocumentsPage: the framework's StartPage, recent files and browser, with New) until one is opened,
-  then the editor area (EditorPage: an empty placeholder until the editing surface is ported). A right click on a
-  document opens Open / Rename / Move to trash.
+  Kubuno Vertex's window, laid out like the web module: the tall 64-DIP title bar of the Paintsharp editors with the
+  waffle and the account menus, then the body. The body shows the account's documents (DocumentsPage: the
+  framework's StartPage, recent files and browser, with New) until one is opened - or at once with `--file` - then
+  the editor: the ribbon (File, Home, View), a tool column on the left (the transform tools and the primitives),
+  the 3D viewport in the middle with the scene tree and the properties panel docked on the right, and the status
+  bar with the counts and the zoom. A right click on a document opens Open / Rename / Move to trash.
 -->
-<Panel xmlns="https://kubuno.com/views" xmlns:x="https://kubuno.com/views/x" DesignWidth="1280" DesignHeight="760" Title="{Binding WindowTitle}" Icon="{Res app_icon}" ShowIcon="false"
+<Panel xmlns="https://kubuno.com/views" xmlns:x="https://kubuno.com/views/x" DesignWidth="1440" DesignHeight="900" Title="{Binding WindowTitle}" Icon="{Res app_icon}" ShowIcon="false"
        TitleBarStyle="Tall" ShowWaffle="true" ShowAccount="true"
-       OnLoad="vertex_window_load">
+       OnLoad="vertex_window_load" OnFormClosing="vertex_window_closing">
   <!-- A document's right-click menu (the start page's `menu` command). -->
   <Command x:Name="cmd_start_open" Label="{Res start_open}" SmallIcon="FolderOpen" OnExecute="start_open_execute"/>
   <Command x:Name="cmd_start_rename" Label="{Res start_rename}" SmallIcon="Pencil" OnExecute="start_rename_execute"/>
@@ -19,6 +20,145 @@
     <MenuItem Command="cmd_start_delete"/>
   </ContextMenu>
 
+  <!-- File. -->
+  <Command x:Name="cmd_save" Label="{Res cmd_save}" SmallIcon="Save" Shortcut="Ctrl+S" Enabled="{Binding CanSave}" OnExecute="save_execute"/>
+  <Command x:Name="cmd_export_obj" Label="{Res cmd_export_obj}" SmallIcon="Download" Enabled="{Binding HasObjects}" OnExecute="export_obj_execute"/>
+  <!-- Tools. -->
+  <Command x:Name="cmd_tool_select" Label="{Res tool_select}" SmallIcon="MousePointer2" IsCheckable="true" Checked="{Binding ToolSelect}" OnExecute="tool_select_execute"/>
+  <Command x:Name="cmd_tool_move" Label="{Res tool_move}" SmallIcon="Move3d" IsCheckable="true" Checked="{Binding ToolMove}" OnExecute="tool_move_execute"/>
+  <Command x:Name="cmd_tool_rotate" Label="{Res tool_rotate}" SmallIcon="Rotate3d" IsCheckable="true" Checked="{Binding ToolRotate}" OnExecute="tool_rotate_execute"/>
+  <Command x:Name="cmd_tool_scale" Label="{Res tool_scale}" SmallIcon="Scale3d" IsCheckable="true" Checked="{Binding ToolScale}" OnExecute="tool_scale_execute"/>
+  <!-- Add. -->
+  <Command x:Name="cmd_add_box" Label="{Res prim_box}" SmallIcon="Box" OnExecute="add_box_execute"/>
+  <Command x:Name="cmd_add_sphere" Label="{Res prim_sphere}" SmallIcon="Circle" OnExecute="add_sphere_execute"/>
+  <Command x:Name="cmd_add_cylinder" Label="{Res prim_cylinder}" SmallIcon="Cylinder" OnExecute="add_cylinder_execute"/>
+  <Command x:Name="cmd_add_plane" Label="{Res prim_plane}" SmallIcon="Square" OnExecute="add_plane_execute"/>
+  <Command x:Name="cmd_add_cone" Label="{Res prim_cone}" SmallIcon="Cone" OnExecute="add_cone_execute"/>
+  <!-- Editing. -->
+  <Command x:Name="cmd_undo" Label="{Res cmd_undo}" SmallIcon="Undo2" Shortcut="Ctrl+Z" Enabled="{Binding CanUndo}" OnExecute="undo_execute"/>
+  <Command x:Name="cmd_redo" Label="{Res cmd_redo}" SmallIcon="Redo2" Shortcut="Ctrl+Y" Enabled="{Binding CanRedo}" OnExecute="redo_execute"/>
+  <Command x:Name="cmd_redo_alt" Label="{Res cmd_redo}" Shortcut="Ctrl+Shift+Z" Enabled="{Binding CanRedo}" OnExecute="redo_execute"/>
+  <Command x:Name="cmd_delete" Label="{Res cmd_delete}" SmallIcon="Trash2" Enabled="{Binding HasSelection}" OnExecute="delete_execute"/>
+  <Command x:Name="cmd_duplicate" Label="{Res cmd_duplicate}" SmallIcon="Copy" Shortcut="Ctrl+D" Enabled="{Binding HasSelection}" OnExecute="duplicate_execute"/>
+  <Command x:Name="cmd_select_all" Label="{Res cmd_select_all}" SmallIcon="Scan" Shortcut="Ctrl+A" Enabled="{Binding HasObjects}" OnExecute="select_all_execute"/>
+  <Command x:Name="cmd_hide" Label="{Res cmd_hide}" SmallIcon="EyeOff" Enabled="{Binding HasSelection}" OnExecute="hide_execute"/>
+  <Command x:Name="cmd_show_all" Label="{Res cmd_show_all}" SmallIcon="Eye" Enabled="{Binding HasObjects}" OnExecute="show_all_execute"/>
+  <!-- View. -->
+  <Command x:Name="cmd_grid" Label="{Res cmd_grid}" SmallIcon="Grid3x3" IsCheckable="true" Checked="{Binding ShowGrid}" OnExecute="grid_execute"/>
+  <Command x:Name="cmd_wireframe" Label="{Res cmd_wireframe}" SmallIcon="Hexagon" IsCheckable="true" Checked="{Binding Wireframe}" OnExecute="wireframe_execute"/>
+  <Command x:Name="cmd_snap" Label="{Res cmd_snap}" SmallIcon="Magnet" IsCheckable="true" Checked="{Binding Snap}" OnExecute="snap_execute"/>
+  <Command x:Name="cmd_view_front" Label="{Res view_front}" SmallIcon="Square" OnExecute="view_front_execute"/>
+  <Command x:Name="cmd_view_right" Label="{Res view_right}" SmallIcon="PanelRight" OnExecute="view_right_execute"/>
+  <Command x:Name="cmd_view_top" Label="{Res view_top}" SmallIcon="PanelTop" OnExecute="view_top_execute"/>
+  <Command x:Name="cmd_view_iso" Label="{Res view_iso}" SmallIcon="Box" OnExecute="view_iso_execute"/>
+  <Command x:Name="cmd_focus" Label="{Res cmd_focus}" SmallIcon="Focus" OnExecute="focus_execute"/>
+  <Command x:Name="cmd_zin" Label="{Res cmd_zin}" SmallIcon="ZoomIn" OnExecute="zin_execute"/>
+  <Command x:Name="cmd_zout" Label="{Res cmd_zout}" SmallIcon="ZoomOut" OnExecute="zout_execute"/>
+  <Command x:Name="cmd_zreset" Label="{Res cmd_zreset}" SmallIcon="RotateCcw" OnExecute="zreset_execute"/>
+
+  <Ribbon x:Name="ribbon" Dock="Top" Tone="Documents" SelectedTab="{Binding ActiveRibbonTab}">
+    <RibbonQuickAccessToolbar>
+      <RibbonButton x:Name="qat_save" Command="cmd_save"/>
+      <RibbonButton x:Name="qat_undo" Command="cmd_undo"/>
+      <RibbonButton x:Name="qat_redo" Command="cmd_redo"/>
+    </RibbonQuickAccessToolbar>
+    <RibbonBackstage x:Name="backstage" Header="{Res tab_file}" KeyTip="F">
+      <BackstageTab x:Name="bs_info" Header="{Res bs_info}" Icon="Info">
+        <BackstageInfo x:Name="backstage_info" SceneTitle="{Binding DocTitle}" Location="{Binding LocationText}" Objects="{Binding ObjectsText}" Vertices="{Binding VerticesText}" Faces="{Binding FacesText}"/>
+      </BackstageTab>
+      <BackstageSeparator/>
+      <BackstageButton x:Name="bs_save" Label="{Res cmd_save}" SmallIcon="Save" OnClick="bs_save_click"/>
+      <BackstageButton x:Name="bs_export" Label="{Res cmd_export_obj}" SmallIcon="Download" OnClick="bs_export_click"/>
+      <BackstageSeparator/>
+      <BackstageButton x:Name="bs_close" Label="{Res bs_close}" SmallIcon="X" OnClick="bs_close_click"/>
+    </RibbonBackstage>
+    <RibbonTab x:Name="tab_home" Visible="{Binding ShowContentTabs}" Header="{Res tab_home}" KeyTip="H">
+      <RibbonGroup x:Name="grp_tools" Header="{Res grp_tools}">
+        <RibbonToggleButton Command="cmd_tool_select"/>
+        <RibbonToggleButton Command="cmd_tool_move" Size="Large"/>
+        <RibbonToggleButton Command="cmd_tool_rotate"/>
+        <RibbonToggleButton Command="cmd_tool_scale"/>
+      </RibbonGroup>
+      <RibbonGroup x:Name="grp_add" Header="{Res grp_add}">
+        <RibbonButton Command="cmd_add_box" Size="Large"/>
+        <RibbonButton Command="cmd_add_sphere"/>
+        <RibbonButton Command="cmd_add_cylinder"/>
+        <RibbonButton Command="cmd_add_plane"/>
+        <RibbonButton Command="cmd_add_cone"/>
+      </RibbonGroup>
+      <RibbonGroup x:Name="grp_edit" Header="{Res grp_edit}">
+        <RibbonButton Command="cmd_undo"/>
+        <RibbonButton Command="cmd_redo"/>
+        <RibbonButton Command="cmd_duplicate"/>
+        <RibbonButton Command="cmd_delete"/>
+        <RibbonButton Command="cmd_select_all"/>
+      </RibbonGroup>
+      <RibbonGroup x:Name="grp_visibility" Header="{Res grp_visibility}">
+        <RibbonButton Command="cmd_hide"/>
+        <RibbonButton Command="cmd_show_all"/>
+      </RibbonGroup>
+    </RibbonTab>
+    <RibbonTab x:Name="tab_view" Visible="{Binding ShowContentTabs}" Header="{Res tab_view}" KeyTip="W">
+      <RibbonGroup x:Name="grp_display" Header="{Res grp_display}">
+        <RibbonToggleButton Command="cmd_grid" Size="Large"/>
+        <RibbonToggleButton Command="cmd_wireframe"/>
+        <RibbonToggleButton Command="cmd_snap"/>
+      </RibbonGroup>
+      <RibbonGroup x:Name="grp_views" Header="{Res grp_views}">
+        <RibbonButton Command="cmd_view_front"/>
+        <RibbonButton Command="cmd_view_right"/>
+        <RibbonButton Command="cmd_view_top"/>
+        <RibbonButton Command="cmd_view_iso"/>
+        <RibbonButton Command="cmd_focus"/>
+      </RibbonGroup>
+      <RibbonGroup x:Name="grp_zoom" Header="{Res grp_zoom}">
+        <RibbonButton Command="cmd_zin" Size="Large"/>
+        <RibbonButton Command="cmd_zout"/>
+        <RibbonButton Command="cmd_zreset"/>
+      </RibbonGroup>
+    </RibbonTab>
+  </Ribbon>
+
+  <!-- The status bar: the counts and the file state, the zoom on the right. -->
+  <Panel x:Name="status_band" Dock="Bottom" Height="28" BackColor="Surface1" Visible="{Binding ShowEditor}">
+    <Panel x:Name="status_rule" Dock="Top" Height="1" BackColor="Border"/>
+    <ZoomControl x:Name="status_zoom" AccessibleName="{Res acc_zoom}" Dock="Right" Width="230" Value="{Binding ZoomPercent}" OnValueChanged="status_zoom_changed" ZoomOutText="{Res zoom_out}" ZoomInText="{Res zoom_in}" ZoomResetText="{Res zoom_reset}" ZoomLabelText="{Res zoom_label}"/>
+    <StatusBar x:Name="status_bar" Dock="Fill">
+      <StatusLabel x:Name="status_objects" Text="{Binding ObjectsStatus}"/>
+      <StatusLabel x:Name="status_counts" Text="{Binding CountsStatus}"/>
+      <StatusLabel x:Name="status_selection" Text="{Binding SelectionStatus}"/>
+      <StatusLabel x:Name="status_saved" Text="{Binding SavedStatus}"/>
+      <StatusLabel x:Name="status_spring" Spring="true"/>
+    </StatusBar>
+  </Panel>
+
   <DocumentsPage x:Name="documents" Dock="Fill" Visible="{Binding ShowDocuments}" OnCommandRequested="documents_command"/>
-  <EditorPage x:Name="editor" Dock="Fill" Visible="{Binding ShowEditor}" OnBackRequested="editor_back"/>
+
+  <!-- The editor: the tool column on the left, the viewport with the docked panels on the right. -->
+  <Panel x:Name="editor_body" Dock="Fill" Visible="{Binding ShowEditor}">
+    <Panel x:Name="tool_column" Dock="Left" Width="48" BackColor="Surface1">
+      <IconButton x:Name="tb_select" Dock="Top" Height="40" Icon="MousePointer2" Diameter="34" Glyph="18" ToolTip="{Res tool_select}" AccessibleName="{Res tool_select}" Filled="{Binding ToolSelect}" OnClick="tool_select_execute"/>
+      <IconButton x:Name="tb_move" Dock="Top" Height="40" Icon="Move3d" Diameter="34" Glyph="18" ToolTip="{Res tool_move}" AccessibleName="{Res tool_move}" Filled="{Binding ToolMove}" OnClick="tool_move_execute"/>
+      <IconButton x:Name="tb_rotate" Dock="Top" Height="40" Icon="Rotate3d" Diameter="34" Glyph="18" ToolTip="{Res tool_rotate}" AccessibleName="{Res tool_rotate}" Filled="{Binding ToolRotate}" OnClick="tool_rotate_execute"/>
+      <IconButton x:Name="tb_scale" Dock="Top" Height="40" Icon="Scale3d" Diameter="34" Glyph="18" ToolTip="{Res tool_scale}" AccessibleName="{Res tool_scale}" Filled="{Binding ToolScale}" OnClick="tool_scale_execute"/>
+      <Separator x:Name="tool_rule" Dock="Top" Height="9"/>
+      <IconButton x:Name="tb_box" Dock="Top" Height="40" Icon="Box" Diameter="34" Glyph="18" ToolTip="{Res prim_box}" AccessibleName="{Res prim_box}" OnClick="add_box_execute"/>
+      <IconButton x:Name="tb_sphere" Dock="Top" Height="40" Icon="Circle" Diameter="34" Glyph="18" ToolTip="{Res prim_sphere}" AccessibleName="{Res prim_sphere}" OnClick="add_sphere_execute"/>
+      <IconButton x:Name="tb_cylinder" Dock="Top" Height="40" Icon="Cylinder" Diameter="34" Glyph="18" ToolTip="{Res prim_cylinder}" AccessibleName="{Res prim_cylinder}" OnClick="add_cylinder_execute"/>
+      <IconButton x:Name="tb_plane" Dock="Top" Height="40" Icon="Square" Diameter="34" Glyph="18" ToolTip="{Res prim_plane}" AccessibleName="{Res prim_plane}" OnClick="add_plane_execute"/>
+      <IconButton x:Name="tb_cone" Dock="Top" Height="40" Icon="Cone" Diameter="34" Glyph="18" ToolTip="{Res prim_cone}" AccessibleName="{Res prim_cone}" OnClick="add_cone_execute"/>
+    </Panel>
+    <Panel x:Name="tool_rule_v" Dock="Left" Width="1" BackColor="Border"/>
+    <DockArea x:Name="dock" Dock="Fill" StorageKey="kubuno:paintsharp:vertexPanels" ViewportColor="#1e2026">
+      <DockPanel Title="{Res panel_scene}" Side="Right" Group="scene">
+        <SceneTree x:Name="scene_tree" AccessibleName="{Res panel_scene}" OnRowClicked="tree_row_clicked"/>
+      </DockPanel>
+      <DockPanel Title="{Res panel_properties}" Side="Right" Group="props">
+        <PropertiesPage x:Name="properties" AccessibleName="{Res panel_properties}" OnPropertyEdited="property_edited"/>
+      </DockPanel>
+      <Panel x:Name="viewport_host">
+        <SceneViewport x:Name="viewport" AccessibleName="{Res acc_viewport}" Dock="Fill" OnStateChanged="viewport_state_changed"/>
+      </Panel>
+    </DockArea>
+  </Panel>
 </Panel>

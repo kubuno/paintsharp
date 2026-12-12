@@ -47,7 +47,8 @@ pub fn empty_scene_json() -> Value {
 }
 
 impl VertexScene {
-    /// The direct children of the scene object, as Three.js wrote them.
+    /// The direct children of a Three.js-style `object` of the stored scene (empty for the editors' own format;
+    /// see [`crate::scene::Scene`] for its `objects`).
     pub fn root_children(&self) -> &[Value] {
         self.scene_json.pointer("/object/children").and_then(Value::as_array).map_or(&[], Vec::as_slice)
     }

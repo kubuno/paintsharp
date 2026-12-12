@@ -1,0 +1,68 @@
+<!--
+  The Properties panel of the active object (the web editor's properties panel): its name, position, rotation (in
+  degrees) and scale, its material (base colour, roughness, metalness, opacity, flat shading) and its visibility /
+  lock. PropertiesPage (properties_page.rs) shows the object the window gives it and raises every edit as ONE
+  event, `PropertyEdited` (a key and the text); a value written by the window is never echoed back as an edit.
+-->
+<UserControl xmlns="https://kubuno.com/views" xmlns:x="https://kubuno.com/views/x" xmlns:d="https://kubuno.com/views/design" x:Class="PropertiesPage" DesignWidth="280" DesignHeight="640">
+  <Label x:Name="heading" Text="{Res panel_properties}" Role="Caption" ForeColor="TextSecondary" TextAlign="MiddleLeft" X="12" Y="4" Width="256" Height="22" Anchor="Top, Left, Right"/>
+  <Separator X="0" Y="30" Width="280" Height="1" Anchor="Top, Left, Right"/>
+  <Label x:Name="hint" Text="{Res panel_properties_empty}" Role="Caption" ForeColor="TextTertiary" Overflow="Wrap" TextAlign="TopCenter" Visible="{Binding ShowHint}" X="16" Y="46" Width="248" Height="60" Anchor="Top, Left, Right"/>
+  <ScrollArea x:Name="body" Visible="{Binding ShowObject}" X="0" Y="31" Width="280" Height="609" Anchor="Top, Bottom, Left, Right">
+    <Stack Direction="TopDown" Gap="12" Padding="12">
+      <Stack Direction="TopDown" Gap="4">
+        <Label Text="{Res prop_name}" Role="Caption" ForeColor="TextTertiary" Height="16"/>
+        <TextField x:Name="name_box" Text="{Binding ObjectName}" AccessibleName="{Res prop_name}" Height="28" OnTextChanged="name_changed"/>
+      </Stack>
+      <Stack Direction="TopDown" Gap="4">
+        <Label Text="{Res prop_position}" Role="Caption" ForeColor="TextTertiary" Height="16"/>
+        <Stack Direction="LeftToRight" Gap="4" CrossAlign="Center" Height="28">
+          <Label Text="X" ForeColor="TextTertiary" Width="12"/>
+          <TextField x:Name="pos_x_box" Text="{Binding PosX}" AccessibleName="X" Width="66" Height="28" OnTextChanged="pos_x_changed"/>
+          <Label Text="Y" ForeColor="TextTertiary" Width="12"/>
+          <TextField x:Name="pos_y_box" Text="{Binding PosY}" AccessibleName="Y" Width="66" Height="28" OnTextChanged="pos_y_changed"/>
+          <Label Text="Z" ForeColor="TextTertiary" Width="12"/>
+          <TextField x:Name="pos_z_box" Text="{Binding PosZ}" AccessibleName="Z" Width="66" Height="28" OnTextChanged="pos_z_changed"/>
+        </Stack>
+      </Stack>
+      <Stack Direction="TopDown" Gap="4">
+        <Label Text="{Res prop_rotation}" Role="Caption" ForeColor="TextTertiary" Height="16"/>
+        <Stack Direction="LeftToRight" Gap="4" CrossAlign="Center" Height="28">
+          <Label Text="X" ForeColor="TextTertiary" Width="12"/>
+          <TextField x:Name="rot_x_box" Text="{Binding RotX}" AccessibleName="X" Width="66" Height="28" OnTextChanged="rot_x_changed"/>
+          <Label Text="Y" ForeColor="TextTertiary" Width="12"/>
+          <TextField x:Name="rot_y_box" Text="{Binding RotY}" AccessibleName="Y" Width="66" Height="28" OnTextChanged="rot_y_changed"/>
+          <Label Text="Z" ForeColor="TextTertiary" Width="12"/>
+          <TextField x:Name="rot_z_box" Text="{Binding RotZ}" AccessibleName="Z" Width="66" Height="28" OnTextChanged="rot_z_changed"/>
+        </Stack>
+      </Stack>
+      <Stack Direction="TopDown" Gap="4">
+        <Label Text="{Res prop_scale}" Role="Caption" ForeColor="TextTertiary" Height="16"/>
+        <Stack Direction="LeftToRight" Gap="4" CrossAlign="Center" Height="28">
+          <Label Text="X" ForeColor="TextTertiary" Width="12"/>
+          <TextField x:Name="scl_x_box" Text="{Binding SclX}" AccessibleName="X" Width="66" Height="28" OnTextChanged="scl_x_changed"/>
+          <Label Text="Y" ForeColor="TextTertiary" Width="12"/>
+          <TextField x:Name="scl_y_box" Text="{Binding SclY}" AccessibleName="Y" Width="66" Height="28" OnTextChanged="scl_y_changed"/>
+          <Label Text="Z" ForeColor="TextTertiary" Width="12"/>
+          <TextField x:Name="scl_z_box" Text="{Binding SclZ}" AccessibleName="Z" Width="66" Height="28" OnTextChanged="scl_z_changed"/>
+        </Stack>
+      </Stack>
+      <Stack Direction="TopDown" Gap="8" Visible="{Binding ShowMaterial}">
+        <Label Text="{Res prop_material}" Role="Caption" ForeColor="TextTertiary" Height="16"/>
+        <Stack Direction="LeftToRight" Gap="8" CrossAlign="Center" Height="28">
+          <ColorField x:Name="color_field" Color="{Binding ColorHex}" AccessibleName="{Res prop_color}" Width="28" Height="28" OnValueChanged="color_changed"/>
+          <TextField x:Name="color_box" Text="{Binding ColorText}" AccessibleName="{Res prop_color}" Width="110" Height="28" OnTextChanged="color_text_changed"/>
+        </Stack>
+        <Label Text="{Binding RoughnessText}" Role="Caption" ForeColor="TextTertiary" Height="16"/>
+        <Slider x:Name="roughness_slider" Minimum="0" Maximum="100" Value="{Binding Roughness}" Height="20" OnValueChanged="roughness_changed"/>
+        <Label Text="{Binding MetalnessText}" Role="Caption" ForeColor="TextTertiary" Height="16"/>
+        <Slider x:Name="metalness_slider" Minimum="0" Maximum="100" Value="{Binding Metalness}" Height="20" OnValueChanged="metalness_changed"/>
+        <Label Text="{Binding OpacityText}" Role="Caption" ForeColor="TextTertiary" Height="16"/>
+        <Slider x:Name="opacity_slider" Minimum="0" Maximum="100" Value="{Binding Opacity}" Height="20" OnValueChanged="opacity_changed"/>
+        <CheckBox x:Name="flat_box" Text="{Res prop_flat}" Checked="{Binding Flat}" Height="20" OnCheckedChanged="flat_changed"/>
+      </Stack>
+      <CheckBox x:Name="visible_box" Text="{Res prop_visible}" Checked="{Binding ObjectVisible}" Height="20" OnCheckedChanged="visible_changed"/>
+      <CheckBox x:Name="locked_box" Text="{Res prop_locked}" Checked="{Binding ObjectLocked}" Height="20" OnCheckedChanged="locked_changed"/>
+    </Stack>
+  </ScrollArea>
+</UserControl>

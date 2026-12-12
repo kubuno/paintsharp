@@ -1,17 +1,31 @@
 //! `kubuno-paintsharp-vertex-core` - the engine of **Vertex**, Paintsharp's 3D editor, shared by every client.
 //!
-//! Role (today and later):
-//!
-//! - today: the serde document model of what the server stores and returns for a 3D scene
-//!   (`/api/v1/paintsharp/scenes`, `paintsharp/server/src/models/scene.rs`, `web/src/api.ts`): the list row,
-//!   the scene with its Three.js scene JSON (the `.kbscn` file), and the request bodies;
-//! - later (desktop phase 2): the 3D engine - the scene graph, meshes and materials, transforms, picking and
-//!   the glTF / OBJ import-export - ported from the web editor (`VertexEditorPage.tsx`).
+//! - the document model of what the server stores for a 3D scene (`/api/v1/paintsharp/scenes`): the list row, the
+//!   scene and the request bodies ([`model`]), and the scene itself - the web editor's `{ "objects": [...] }`
+//!   ([`scene`]), lossless: what the model does not know is carried through unchanged;
+//! - the editing engine: operations and undo / redo ([`editor`]), the orbit camera ([`camera`]), the primitive
+//!   generators ported from Three.js with the same vertex order ([`geometry`]), 3D math ([`math`]), the axis
+//!   drags of the transform tools ([`transform`]) and OBJ export ([`obj`]);
+//! - a portable software renderer ([`render`]): z-buffered triangles with Lambert shading, a grid, selection
+//!   boxes and the transform gizmo, into an RGBA frame - no GPU, no platform type - plus picking.
 //!
 //! No UI, no Windows API, no clock, no I/O: platform-neutral for `wasm32-unknown-unknown`, Linux and macOS.
-//! The scene itself is Three.js' `Object3D.toJSON()` format and is carried as a [`serde_json::Value`] until
-//! the engine models it.
 
+pub mod camera;
+pub mod editor;
+pub mod geometry;
+pub mod math;
 pub mod model;
+pub mod obj;
+pub mod render;
+pub mod scene;
+pub mod transform;
 
+pub use camera::{Camera, ViewPreset};
+pub use editor::Editor;
+pub use geometry::{Detail, Mesh, Prim};
+pub use math::{Mat4, Vec3};
 pub use model::{empty_scene_json, NewVertexScene, VertexScene, VertexSceneSave, VertexSceneSummary};
+pub use render::{Axis, Frame, GizmoMode, GizmoView, RenderOptions, Renderer};
+pub use scene::{from_kbscn, to_kbscn, MeshData, Scene, SceneObject};
+pub use transform::GizmoDrag;
